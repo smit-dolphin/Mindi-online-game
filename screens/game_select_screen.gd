@@ -28,8 +28,7 @@ func _ready() -> void:
 		%Tiles.add_child(tile)
 		_tiles.append(tile)
 	%Header.info_pressed.connect(_open_rules)
-	%Create.pressed.connect(func() -> void: Nav.go(&"create_table", {"game_id": _game().id}))
-	%Join.pressed.connect(func() -> void: Nav.go(&"join_table", {"game_id": _game().id}))
+	%Play.pressed.connect(_open_game)
 	%Tiles.resized.connect(_show_front.bind(false))
 	_show_front(false)
 
@@ -53,11 +52,19 @@ func _open_rules() -> void:
 	Nav.go(&"game_detail", {"game_id": _game().id})
 
 
+## A game that cannot be played yet has only its rules to show.
+func _open_game() -> void:
+	if _game().playable:
+		Nav.go(&"play_menu", {"game_id": _game().id})
+	else:
+		_open_rules()
+
+
 func _on_tile_pressed(index: int) -> void:
 	if _swiped:
 		return
 	if index == _front:
-		_open_rules()
+		_open_game()
 	else:
 		_bring_to_front(index)
 
@@ -90,5 +97,5 @@ func _show_front(animated: bool) -> void:
 		else:
 			tile.pose = target
 	%Name.text = _game().title
-	%TableButtons.visible = _game().playable
+	%PlayButtons.visible = _game().playable
 	%ComingSoon.visible = not _game().playable

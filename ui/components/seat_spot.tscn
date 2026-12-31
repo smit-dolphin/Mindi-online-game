@@ -27,6 +27,15 @@ script = ExtResource("2")
 anchor_right = 1.0
 anchor_bottom = 1.0
 
+[node name="Pick" type="Button" parent="Person"]
+unique_name_in_owner = true
+visible = false
+theme_type_variation = &"IconButton"
+focus_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+tooltip_text = "Swap seats"
+
 [node name="Crown" type="TextureRect" parent="Person"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(100, 84)

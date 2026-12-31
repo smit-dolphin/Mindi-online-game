@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://screens/play_menu_screen.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/components/screen_header.tscn" id="2"]
+[ext_resource type="Script" path="res://ui/components/fit_box.gd" id="3"]
+[ext_resource type="Texture2D" path="res://ui/art/icon_wifi.png" id="4"]
+[ext_resource type="Texture2D" path="res://ui/art/mini_table.png" id="5"]
+
+[node name="PlayMenuScreen" type="Control"]
+script = ExtResource("1")
+anchor_right = 1.0
+anchor_bottom = 1.0
+backdrop = "stage"
+
+[node name="Header" parent="." instance=ExtResource("2")]
+unique_name_in_owner = true
+anchor_right = 1.0
+offset_bottom = 144.0
+has_info = true
+
+[node name="Modes" type="Container" parent="."]
+script = ExtResource("3")
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 196.0
+offset_bottom = -40.0
+
+[node name="Row" type="HBoxContainer" parent="Modes"]
+theme_override_constants/separation = 104
+
+[node name="Wifi" type="PanelContainer" parent="Modes/Row"]
+custom_minimum_size = Vector2(600, 0)
+
+[node name="Box" type="VBoxContainer" parent="Modes/Row/Wifi"]
+theme_override_constants/separation = 44
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Modes/Row/Wifi/Box"]
+custom_minimum_size = Vector2(0, 136)
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Modes/Row/Wifi/Box"]
+theme_type_variation = &"GoldText"
+text = "Local Wi-Fi"
+horizontal_alignment = 1
+
+[node name="About" type="Label" parent="Modes/Row/Wifi/Box"]
+theme_type_variation = &"MutedLabel"
+text = "Friends near you"
+horizontal_alignment = 1
+
+[node name="Create" type="Button" parent="Modes/Row/Wifi/Box"]
+unique_name_in_owner = true
+theme_type_variation = &"PrimaryButton"
+custom_minimum_size = Vector2(440, 128)
+size_flags_horizontal = 4
+text = "Create table"
+
+[node name="Join" type="Button" parent="Modes/Row/Wifi/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(440, 128)
+size_flags_horizontal = 4
+text = "Join table"
+
+[node name="Online" type="PanelContainer" parent="Modes/Row"]
+custom_minimum_size = Vector2(600, 0)
+
+[node name="Box" type="VBoxContainer" parent="Modes/Row/Online"]
+theme_override_constants/separation = 44
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Modes/Row/Online/Box"]
+custom_minimum_size = Vector2(0, 136)
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Modes/Row/Online/Box"]
+theme_type_variation = &"GoldText"
+text = "Online"
+horizontal_alignment = 1
+
+[node name="About" type="Label" parent="Modes/Row/Online/Box"]
+theme_type_variation = &"MutedLabel"
+text = "Play from anywhere"
+horizontal_alignment = 1
+
+[node name="PlayOnline" type="Button" parent="Modes/Row/Online/Box"]
+unique_name_in_owner = true
+disabled = true
+custom_minimum_size = Vector2(440, 128)
+size_flags_horizontal = 4
+text = "Coming soon"

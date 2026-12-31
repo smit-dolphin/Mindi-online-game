@@ -7,11 +7,6 @@ const CHIPS: Array[Texture2D] = [
 	preload("res://ui/art/chip_spade_black.png"), preload("res://ui/art/chip_diamond_blue.png"),
 	preload("res://ui/art/chip_heart_red.png"), preload("res://ui/art/chip_club_gold.png"),
 ]
-## The chip that carries each suit, in the order of Card.Suit.
-const SUIT_CHIPS: Array[Texture2D] = [
-	preload("res://ui/art/chip_spade_black.png"), preload("res://ui/art/chip_heart_red.png"),
-	preload("res://ui/art/chip_club_gold.png"), preload("res://ui/art/chip_diamond_blue.png"),
-]
 const CARD_BACK := preload("res://ui/art/card_back.png")
 const CROWN := preload("res://ui/art/icon_crown.png")
 const LOCK := preload("res://ui/art/icon_lock.png")

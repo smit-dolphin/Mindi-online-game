@@ -8,5 +8,4 @@ func _ready() -> void:
 		push_error("Game detail opened without a valid game_id")
 		return
 	%Header.title = definition.title
-	%RulesView.show_game(definition, true)
-	%RulesView.play_pressed.connect(Nav.go.bind(&"create_table", {"game_id": definition.id}))
+	%RulesView.show_game(definition)

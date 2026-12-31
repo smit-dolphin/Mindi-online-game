@@ -59,18 +59,31 @@ func _test_navigation() -> void:
 	var tiles := Nav.current_screen.get_node("%Tiles")
 	_check(tiles.get_child_count() == Games.all().size(), "one tile per game")
 	_check(Nav.current_screen.get_node("%Name").text == "Mindi", "Mindi stands in front")
-	_check(Nav.current_screen.get_node("%TableButtons").visible, "Mindi offers create and join")
+	_check(Nav.current_screen.get_node("%PlayButtons").visible, "Mindi can be played")
 	_press("Info")
 	_check(Nav.current_screen.get_node("%Header").title == "Mindi" and Nav.current_screen.get_node("%RulesView").get_node("%Guide").visible, "its rules open as pictures")
+	_press("Back")
+	_press("Play")
+	_check(Nav.current_route() == &"play_menu", "Play opens the ways to play")
+	_check((Nav.current_screen.get_node("%PlayOnline") as Button).disabled, "online is not offered yet")
+	_press("Info")
+	_check(Nav.current_route() == &"game_detail", "the rules open from there too")
+	_press("Back")
+	_press("Join")
+	_check(Nav.current_route() == &"join_table", "Join table opens")
 	_press("Back")
 	_press("Create")
 	_check(Nav.current_route() == &"create_table", "Create table opens")
 	get_tree().root.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
-	_check(Nav.current_route() == &"game_select", "Android back goes back exactly one screen")
+	_check(Nav.current_route() == &"play_menu", "Android back goes back exactly one screen")
+	Nav.back()
+	Nav.current_screen.get_node("%Tiles").get_child(0).pressed.emit()
+	_check(Nav.current_route() == &"play_menu", "tapping the front game opens it")
+	Nav.back()
 	Nav.current_screen.get_node("%Tiles").get_child(1).pressed.emit()
-	_check(not Nav.current_screen.get_node("%TableButtons").visible, "coming-soon game has no table buttons")
+	_check(not Nav.current_screen.get_node("%PlayButtons").visible, "coming-soon game has no Play button")
 	_press("Info")
-	_check(not Nav.current_screen.get_node("%RulesView").get_node("%Play").visible, "and cannot be played from its rules")
+	_check(Nav.current_screen.get_node("%RulesView").get_node("%ComingSoon").visible, "and its rules say it is coming soon")
 	Nav.back()
 	_swipe(300.0)
 	_check(Nav.current_screen.get_node("%Name").text == "Mindi", "swiping brings the previous game back")
@@ -118,7 +131,7 @@ func _press(unique_name: String) -> void:
 func _save_shots() -> void:
 	for window_size in SIZES:
 		get_window().size = window_size
-		for step: Array in [[&"game_select", {}], [&"game_detail", {"game_id": &"mindi"}],
+		for step: Array in [[&"game_select", {}], [&"play_menu", {"game_id": &"mindi"}], [&"game_detail", {"game_id": &"mindi"}],
 				[&"game_detail", {"game_id": &"kadi_tiri"}], [&"settings", {}]]:
 			Nav.go(step[0], step[1])
 			await get_tree().create_timer(0.5).timeout

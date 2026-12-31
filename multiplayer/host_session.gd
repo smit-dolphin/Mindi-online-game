@@ -14,12 +14,22 @@ const CLOSE_WITHIN_MSEC := 3_000
 ## After the phone was asleep, bots wait this long for players to reconnect.
 const RESUME_GRACE_MSEC := 4_000
 
+## Time to get ready after the host presses Start. Tests set it to 0.
+static var countdown_msec := 3_000
+## A phone that has not shown the game by now is not waited for any longer.
+const LOAD_WITHIN_MSEC := 6_000
+
 var lobby: Lobby
 ## Null while in the lobby.
 var current_match: MatchSession
 var bets := DealBets.new()
 
 var _transport: Transport
+## True while the host's own network is gone. The game waits.
+var _offline := false
+## Players whose phones have not shown the game yet. The countdown waits for them.
+var _loading: Dictionary[String, bool] = {}
+var _load_by := 0
 var _peer_of: Dictionary[String, int] = {}
 var _player_of: Dictionary[int, String] = {}
 ## Player id -> secret key, which proves that a returning player is the same one.
@@ -52,7 +62,9 @@ func poll() -> void:
 		if _player_of.is_empty() or Time.get_ticks_msec() >= _close_at:
 			_transport.close()
 		return
-	if current_match != null:
+	if current_match != null and not _offline:
+		if current_match.is_waiting() and (_loading.is_empty() or Time.get_ticks_msec() >= _load_by):
+			current_match.start_countdown()
 		current_match.poll()
 	var now := Time.get_ticks_msec()
 	for peer: int in _drop_at.keys():
@@ -75,6 +87,13 @@ func is_closed() -> bool:
 	return _transport.is_closed()
 
 
+## Nothing moves while offline: nobody else could see it or answer.
+func set_offline(offline: bool) -> void:
+	if _offline and not offline:
+		after_pause()
+	_offline = offline
+
+
 ## The host's phone was asleep or in another app.
 func after_pause() -> void:
 	if current_match != null:
@@ -83,7 +102,7 @@ func after_pause() -> void:
 
 ## Returns a message when the match cannot start, or an empty string.
 func start_match() -> String:
-	if current_match != null or not lobby.can_start():
+	if current_match != null or _offline or not lobby.can_start():
 		return "Not everyone is ready."
 	var problem := deal_problem()
 	if not problem.is_empty():
@@ -91,7 +110,14 @@ func start_match() -> String:
 	var rules: GameRules = load(lobby.game.rules_path).new()
 	rules.setup(lobby.config.options, lobby.seats.size(), Deck.secure_rng())
 	current_match = MatchSession.new(rules, _is_bot_seat)
+	current_match.countdown_msec = countdown_msec
 	current_match.changed.connect(_send_game)
+	if countdown_msec > 0:
+		_loading = {lobby.host_id: true}
+		for id: String in _peer_of:
+			_loading[id] = true
+		_load_by = Time.get_ticks_msec() + LOAD_WITHIN_MSEC
+		current_match.wait_for_players(LOAD_WITHIN_MSEC)
 	_match_id = Crypto.new().generate_random_bytes(8).hex_encode()
 	_deals = 0
 	_deal()
@@ -99,7 +125,7 @@ func start_match() -> String:
 
 
 func next_deal() -> void:
-	if current_match != null and current_match.rules.is_deal_over() and deal_problem().is_empty():
+	if current_match != null and not _offline and current_match.rules.is_deal_over() and deal_problem().is_empty():
 		_deal()
 
 
@@ -148,8 +174,11 @@ func handle_request(player_id: String, message: Dictionary) -> void:
 			lobby.changed.emit()
 		return
 	if current_match != null:
-		if type == Protocol.ACTION and message.get("action") is Dictionary:
+		if type == Protocol.ACTION and message.get("action") is Dictionary and not _offline:
 			current_match.act(lobby.seat_of(player_id), message["action"])
+		elif type == Protocol.SHOWN:
+			# The countdown starts on the next poll, not from inside this call.
+			_loading.erase(player_id)
 		elif type == Protocol.BACK:
 			current_match.come_back(lobby.seat_of(player_id))
 		return
@@ -160,6 +189,12 @@ func handle_request(player_id: String, message: Dictionary) -> void:
 		Protocol.READY:
 			if message.get("ready") is bool:
 				lobby.set_ready(player_id, message["ready"])
+
+
+## Seats are fixed once a match starts.
+func swap_seats(first: int, second: int) -> void:
+	if current_match == null:
+		lobby.swap(lobby.host_id, first, second)
 
 
 func remove_player(player_id: String) -> void:
@@ -255,6 +290,7 @@ func _on_peer_left(peer: int) -> void:
 	if _player_of.has(peer):
 		var id := _player_of[peer]
 		_unlink(id)
+		_loading.erase(id)
 		if _close_at > 0:
 			return
 		if current_match == null:

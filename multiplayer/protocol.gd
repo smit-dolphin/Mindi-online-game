@@ -3,7 +3,7 @@ extends RefCounted
 ## Message types. Raise VERSION whenever a message changes, so phones with
 ## different app versions refuse each other instead of misbehaving.
 
-const VERSION := 7
+const VERSION := 8
 
 
 ## The message type as text. A message can hold anything, and comparing values
@@ -17,6 +17,7 @@ const MOVE := "move"      # seat
 const READY := "ready"    # ready
 const ACTION := "action"  # action, defined by the game
 const BACK := "back"      # playing again after missing turns
+const SHOWN := "shown"    # the game screen is up, so the countdown may start
 const CHIPS := "chips"    # chips, after a refill between deals
 const ASK_BET := "ask_bet"  # id, key, bet_id. Needs no seat
 

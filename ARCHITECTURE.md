@@ -72,7 +72,7 @@ Each game's rules are one class extending `GameRules` (`match/game_rules.gd`), w
 
 1. The host creates a table and starts a server (Godot's `ENetMultiplayerPeer`).
 2. A phone on the Join screen asks the whole network "which tables exist?" once a second. Hosts answer that phone directly with the table name, game, seats taken, port and whether there is a password.
-3. Tables that stop answering leave the list after 3.5 seconds. Typing the host's address is the fallback.
+3. Tables that stop answering leave the list after 3.5 seconds. Joining by typing the host's address is hidden for now.
 4. A client connects and sends its protocol version, player id, secret key, name, chips and password. The key proves a returning player is the same one, so nobody can take over a seat. The host accepts it or gives a reason for refusing.
 5. The host sends lobby updates. It can start once every seat is filled and ready.
 6. In play, a client sends an action. The host validates it, applies it, and sends each player their own view.
@@ -98,6 +98,7 @@ These come from `RULES.md` and apply to every game, so they live in the shared t
 | A player's Wi-Fi drops | A bot sits in after about 8 seconds. Their phone stays at the table, shows "Connection lost" and tries again for 30 seconds, then takes the seat back |
 | A player's phone was asleep or in a call | It connects again as soon as the app is open |
 | The host's phone was asleep | The others wait up to 30 seconds. The turn clock does not run meanwhile, and bots give players 4 seconds to return |
+| The host's Wi-Fi drops | The host's game pauses. After 30 seconds, or after sleeping that long, the deal is cancelled, bets are returned and the host is back in the lobby |
 | The host closes the table | Everyone is told at once and running bets are returned |
 | The host's app crashes | After about 40 seconds players leave the table, and the bet is checked as below |
 
@@ -121,8 +122,7 @@ This also works after the app was closed and opened again. A host's own bet is r
 | Table | In the Wi-Fi list | To join |
 |---|---|---|
 | Public | Yes | Tap it |
-| Private with a password | Yes, with a lock | Enter the password |
-| Private without a password | No | Type the host's address |
+| Private (password required) | Yes, with a lock | Enter the password |
 
 ## Network code
 

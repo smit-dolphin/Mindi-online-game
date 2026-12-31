@@ -45,7 +45,8 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if _view.is_empty():
 		return
-	var left := maxi(0, _turn_ends_at - Time.get_ticks_msec())
+	# More than a whole turn is left during the countdown: the clock stays full.
+	var left := clampi(_turn_ends_at - Time.get_ticks_msec(), 0, _view["turn_msec"])
 	for seat in _badges.size():
 		var ticking: bool = seat == _view["turn"] and not seat in _view["bots"]
 		_badges[seat].set_time_left(float(left) / _view["turn_msec"] if ticking else 0.0)
@@ -56,7 +57,8 @@ func show_view(view: Dictionary) -> void:
 	var is_first := _view.is_empty()
 	var was_my_turn: bool = not is_first and _view["turn"] == _view["me"]
 	_view = view
-	_turn_ends_at = Time.get_ticks_msec() + int(view["msec_left"])
+	# The turn clock starts when the countdown ends.
+	_turn_ends_at = Time.get_ticks_msec() + int(view.get("countdown_msec", 0)) + int(view["msec_left"])
 	if is_first:
 		# Do not announce something that happened before this player arrived.
 		_last_event = view["event"]["id"]

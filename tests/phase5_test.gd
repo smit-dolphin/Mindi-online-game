@@ -13,6 +13,8 @@ var _views: Dictionary[String, Dictionary] = {}
 
 
 func _ready() -> void:
+	# The checks play at once; the countdown has its own.
+	HostSession.countdown_msec = 0
 	_clean()
 	Player.load_from(PROFILE)
 	Player.set_display_name("Asha")
@@ -32,6 +34,7 @@ func _ready() -> void:
 		_test_many_deals()
 		await _test_clock()
 		await _test_network_game()
+		await _test_countdown_sync()
 		await _test_screen()
 	else:
 		await _save_shots(shots_dir, width)
@@ -218,6 +221,57 @@ func _test_clock() -> void:
 	m.poll()
 	_check(m.rules.trick.size() == 1 and m.rules.trick[0]["seat"] == 0, "when time runs out a valid card is played")
 	_check(MatchSession.TURN_MSEC == 30_000, "a turn is 30 seconds")
+
+	m = MatchSession.new(_rules("cut"), func(seat: int) -> bool: return not seat in human)
+	m.countdown_msec = 300
+	m.bot_delay_msec = 0
+	m.next_deal()
+	m.rules.turn = 0
+	var first: Dictionary = m.rules.bot_action(0)
+	_check(m.view_for(0)["countdown_msec"] > 0 and m.view_for(0)["msec_left"] <= m.turn_msec, "a new game counts down first")
+	_check(not m.act(0, first) and m.rules.trick.is_empty(), "nobody can play before it ends")
+	var ready_at := Time.get_ticks_msec() + 350
+	await _until(func() -> bool: return Time.get_ticks_msec() >= ready_at)
+	_check(m.view_for(0)["countdown_msec"] == 0 and m.act(0, first), "then play begins")
+	m.next_deal()
+	_check(m.view_for(0)["countdown_msec"] == 0, "later deals start at once")
+
+	var overlay: Countdown = load("res://ui/components/countdown.tscn").instantiate()
+	add_child(overlay)
+	overlay.run(300)
+	_check(overlay.visible and overlay.get_node("%Number").text == "1", "the countdown covers the table")
+	await _until(func() -> bool: return not overlay.visible, 2.0)
+	_check(not overlay.visible, "and leaves by itself")
+	overlay.queue_free()
+
+
+func _test_countdown_sync() -> void:
+	HostSession.countdown_msec = 3_000
+	Table.host(TableConfig.create_default(Games.find(&"mindi"), "Asha"))
+	var other := _client("sync")
+	await _until(func() -> bool: return Table.lobby.player_count() == 2)
+	Table.add_test_player()
+	Table.add_test_player()
+	other.request({"type": Protocol.READY, "ready": true})
+	await _until(Table.lobby.can_start)
+	Table.start_match()
+	var current := Table._host_session.current_match
+	Table.report_shown()
+	await _until(func() -> bool: return _views.has("sync") and not _views["sync"].is_empty())
+	_check(current.is_waiting() and Table.game_view["waiting"], "the count waits for a phone that is still loading")
+	other.request({"type": Protocol.SHOWN})
+	_check(await _until(func() -> bool: return not _views["sync"]["waiting"]), "it starts when every phone shows the game")
+	_check(_views["sync"]["countdown_msec"] > 2_500 and Table.game_view["countdown_msec"] > 2_500, "with the whole count on both")
+	var table: GameTable = load("res://games/mindi/mindi_table.tscn").instantiate()
+	table.lobby = Table.lobby
+	add_child(table)
+	table.show_view(Table.game_view)
+	_check(table._turn_ends_at - Time.get_ticks_msec() > MatchSession.TURN_MSEC + 2_000, "the turn clock on screen starts after the count")
+	table.queue_free()
+	Table.leave()
+	other.close()
+	_clients.erase(other)
+	HostSession.countdown_msec = 0
 
 
 func _client(id: String, key: String = "k") -> ClientSession:

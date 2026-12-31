@@ -52,25 +52,19 @@ offset_top = 694.0
 offset_bottom = 822.0
 z_index = 2
 
-[node name="TableButtons" type="HBoxContainer" parent="."]
+[node name="PlayButtons" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
 anchor_top = 1.0
 anchor_bottom = 1.0
 anchor_right = 1.0
 offset_top = -128.0
-theme_override_constants/separation = 96
 alignment = 1
 
-[node name="Create" type="Button" parent="TableButtons"]
+[node name="Play" type="Button" parent="PlayButtons"]
 unique_name_in_owner = true
 theme_type_variation = &"PrimaryButton"
-custom_minimum_size = Vector2(390, 128)
-text = "Create"
-
-[node name="Join" type="Button" parent="TableButtons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(390, 128)
-text = "Join"
+custom_minimum_size = Vector2(440, 128)
+text = "Play"
 
 [node name="ComingSoon" type="CenterContainer" parent="."]
 unique_name_in_owner = true

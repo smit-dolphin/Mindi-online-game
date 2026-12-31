@@ -17,6 +17,8 @@ signal info_pressed
 			%Picture.texture = value
 			%Picture.visible = value != null
 @export var is_first_screen: bool = false
+## Shows the Rules button on a screen other than the first.
+@export var has_info: bool = false
 
 
 func _ready() -> void:
@@ -26,7 +28,7 @@ func _ready() -> void:
 	%Back.pressed.connect(Nav.back)
 	%Settings.visible = is_first_screen
 	%Settings.pressed.connect(Nav.go.bind(&"settings"))
-	%Info.visible = is_first_screen
+	%Info.visible = is_first_screen or has_info
 	%Info.pressed.connect(info_pressed.emit)
 	%Profile.visible = is_first_screen
 	%Profile.pressed.connect(Nav.go.bind(&"profile"))

@@ -33,7 +33,7 @@ func _ready() -> void:
 	%Privacy.button_pressed = _config.is_private
 	%Privacy.toggled.connect(func(on: bool) -> void:
 		_config.is_private = on
-		# A private table may need a password, which is asked there.
+		# A private table needs a password, which is asked there.
 		%MorePanel.visible = on
 		_refresh())
 	%More.pressed.connect(%MorePanel.show)
@@ -96,7 +96,7 @@ func _refresh() -> void:
 	if not _config.is_private:
 		%PrivacyNote.text = "Public: anyone on your Wi-Fi can join."
 	elif _config.password.is_empty():
-		%PrivacyNote.text = "No password: friends join with your address."
+		%PrivacyNote.text = "Enter a password so friends can join."
 	else:
 		%PrivacyNote.text = "Friends need this password."
 

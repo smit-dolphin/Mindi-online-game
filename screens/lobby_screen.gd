@@ -9,6 +9,8 @@ const OPTION_PLACES: Array[float] = [0.29, 0.71]
 
 var _spots: Array[SeatSpot] = []
 var _leaving := false
+## The player the host tapped first, to swap. Empty when none.
+var _picked_id := ""
 ## How an earlier bet ended. Stays visible while the lobby changes.
 var _news := ""
 
@@ -42,10 +44,13 @@ func _ready() -> void:
 func handle_back() -> bool:
 	if _leaving or Table.lobby == null:
 		return false
-	if Table.is_reconnecting():
+	if Table.is_reconnecting() or Table.is_offline():
 		_leave()
 	elif %Confirm.visible:
 		%Confirm.hide()
+	elif not _picked_id.is_empty():
+		_picked_id = ""
+		_refresh()
 	elif Table.is_host() and Table.lobby.player_count() > 1:
 		%Confirm.ask("Close table?", "Everyone leaves the table.", "Close", _leave)
 	else:
@@ -84,6 +89,7 @@ func _build_seats(lobby: Lobby) -> void:
 		%Seats.add_child(spot)
 		spot.sit_pressed.connect(Table.move_to.bind(seat))
 		spot.remove_pressed.connect(_ask_remove.bind(seat))
+		spot.pick_pressed.connect(_pick.bind(seat))
 		_spots.append(spot)
 	%Table.resized.connect(_place_seats)
 
@@ -138,8 +144,24 @@ func _ask_remove(seat: int) -> void:
 			Table.remove_player.bind(player["id"]), player)
 
 
+## The first tap chooses a player, the second swaps them with another.
+## Tapping the same player again changes nothing.
+func _pick(seat: int) -> void:
+	var id: String = Table.lobby.seats[seat].get("id", "")
+	var first := Table.lobby.seat_of(_picked_id)
+	if first < 0:
+		_picked_id = id
+	else:
+		_picked_id = ""
+		if first != seat:
+			Table.swap_seats(first, seat)
+	_refresh()
+
+
 func _show_connection() -> void:
-	%ConnectionLost.visible = Table.is_reconnecting()
+	%ConnectionLost.visible = Table.is_reconnecting() or Table.is_offline()
+	if Table.is_offline():
+		%ConnectionLost.show_host(false)
 
 
 func _refresh() -> void:
@@ -148,17 +170,28 @@ func _refresh() -> void:
 	_place_seats()
 	var teams := lobby.game.team_count
 	var my_seat := lobby.seat_of(Player.id)
+	# Someone chosen for a swap may have left meanwhile.
+	if lobby.seat_of(_picked_id) < 0:
+		_picked_id = ""
 	for i in _spots.size():
 		var id: String = lobby.seats[i].get("id", "")
 		var is_table_host := id == lobby.host_id
 		var color := Color("f6ead2")
 		if teams > 0:
 			color = TEAM_COLORS[0 if i % teams == maxi(my_seat, 0) % teams else 1]
-		_spots[i].show_seat(lobby.seats[i], id == Player.id, is_table_host, Table.is_host() and not is_table_host, color)
+		_spots[i].show_seat(lobby.seats[i], id == Player.id, is_table_host, Table.is_host() and not is_table_host, Table.is_host(), color)
+		_spots[i].picked = not id.is_empty() and id == _picked_id
 	%Pot.text = ChipFormat.amount(lobby.config.bet * lobby.seats.size())
 	# News needs the room in the middle.
 	%Pile.visible = _news.is_empty()
-	%Status.text = (_news + "\n" + lobby.status_text()).strip_edges()
+	# There is room for one line only. A full table is the one that needs to
+	# hear about swapping, and its ticks already show who is ready.
+	var line := lobby.status_text()
+	if not _picked_id.is_empty():
+		line = "Now tap the player to swap with."
+	elif Table.is_host() and lobby.player_count() == lobby.seats.size():
+		line = "Tap two players to swap them."
+	%Status.text = (_news + "\n" + line).strip_edges()
 	%Refill.visible = Chips.wallet.can_refill()
 	%Start.disabled = not lobby.can_start()
 	%AddTest.disabled = lobby.player_count() == lobby.seats.size()

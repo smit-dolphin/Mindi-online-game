@@ -27,7 +27,7 @@ func _ready() -> void:
 		if addresses.is_empty():
 			_say("Connect to Wi-Fi to find tables")
 		elif not can_search:
-			_say("Cannot search here. Use the address")
+			_say("Cannot search for tables here")
 	if not addresses.is_empty():
 		# Friends on the same Wi-Fi nearly always share the first three numbers.
 		%Address.text = addresses[0].left(addresses[0].rfind(".") + 1)

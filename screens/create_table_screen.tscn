@@ -119,7 +119,7 @@ placeholder_text = "Table name"
 [node name="Password" type="LineEdit" parent="MorePanel/Fit/Tray/Box/Columns/Names"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 120)
-placeholder_text = "Password (optional)"
+placeholder_text = "Password"
 
 [node name="PrivacyNote" type="Label" parent="MorePanel/Fit/Tray/Box/Columns/Names"]
 unique_name_in_owner = true

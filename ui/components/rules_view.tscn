@@ -30,12 +30,6 @@ mouse_filter = 1
 theme_override_constants/separation = 96
 alignment = 1
 
-[node name="Play" type="Button" parent="Buttons"]
-unique_name_in_owner = true
-theme_type_variation = &"PrimaryButton"
-custom_minimum_size = Vector2(380, 128)
-text = "Play"
-
 [node name="All" type="Button" parent="Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(380, 128)

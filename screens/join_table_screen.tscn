@@ -71,12 +71,14 @@ custom_minimum_size = Vector2(440, 128)
 text = "Back to game"
 
 [node name="Address" type="LineEdit" parent="Bottom/Row"]
+visible = false
 unique_name_in_owner = true
 custom_minimum_size = Vector2(530, 124)
 placeholder_text = "Host address"
 virtual_keyboard_type = 1
 
 [node name="JoinAddress" type="Button" parent="Bottom/Row"]
+visible = false
 unique_name_in_owner = true
 custom_minimum_size = Vector2(210, 128)
 text = "Go"

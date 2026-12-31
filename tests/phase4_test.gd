@@ -178,10 +178,6 @@ func _test_hosting() -> void:
 		return scanner.tables.has(Table._table_id)
 	_check(await _until(found), "the table shows up in a search")
 	_check(scanner.tables[Table._table_id]["locked"], "it is listed with a lock")
-	config.password = ""
-	_check(await _until(func() -> bool: return not found.call(), 6.0), "a private table without a password is hidden")
-	config.is_private = false
-	_check(await _until(found), "a public table is listed")
 	Table.leave()
 	_check(await _until(func() -> bool: return not found.call(), 6.0), "a closed table disappears")
 	scanner.close()

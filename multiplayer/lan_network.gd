@@ -11,7 +11,7 @@ const PORT_TRIES := 4
 const MAX_CONNECTIONS := 32
 const DROP_AFTER_MSEC := 8_000
 
-const SKIPPED_INTERFACES: Array[String] = ["lo", "docker", "br-", "veth", "virbr", "tun", "rmnet", "ccmni", "dummy", "p2p-dev"]
+const SKIPPED_INTERFACES: Array[String] = ["lo", "docker", "br-", "veth", "virbr", "tun", "rmnet", "ccmni", "pdp_ip", "dummy", "p2p-dev"]
 
 
 ## Returns {transport, port}, or an empty dictionary when no port is free.

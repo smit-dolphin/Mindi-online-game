@@ -56,6 +56,10 @@ func _test_config() -> void:
 	c.options[&"hukum"] = "cut"
 	c.password = "secret"
 	_check(not str(c.to_dict()).contains("secret") and c.to_dict()["has_password"], "the password is never shared")
+	c.is_private = true
+	_check(TableConfig.from_dict(c.to_dict()) != null, "joining phones accept a private table")
+	c.password = ""
+	_check(not c.problem(_mindi, 10_000).is_empty(), "a private table without a password is refused")
 	_check(not TableConfig.create_default(Games.find(&"kachuful"), "A").problem(Games.find(&"kachuful"), 10_000).is_empty(),
 			"no tables for coming-soon games")
 
@@ -87,6 +91,12 @@ func _test_lobby() -> void:
 	l.leave("b")
 	_check(not l.can_start() and l.move("a", 2) and l.seat_of("a") == 2, "can move to a free seat")
 	_check(not l.move("a", 9) and not l.move("nobody", 1), "bad moves are refused")
+	l.set_ready("friend", true)
+	var friend := l.seat_of("friend")
+	_check(not l.swap("a", 2, friend), "only the host can swap players")
+	_check(not l.swap("host", 0, 0) and not l.swap("host", 0, 1) and not l.swap("host", 0, 9), "a swap needs two seated players")
+	_check(l.swap("host", 0, friend) and l.seat_of("friend") == 0 and l.seat_of("host") == friend, "the host swaps two players")
+	_check(l.seats[friend]["ready"] and not l.seats[0]["ready"], "the swapped player confirms again, the host stays ready")
 
 
 func _test_screens() -> void:
@@ -108,6 +118,9 @@ func _test_screens() -> void:
 	s.get_node("%TableName").text_changed.emit(" ")
 	_check(s.get_node("%Create").disabled, "a table needs a name")
 	s.get_node("%TableName").text_changed.emit("Friday")
+	_check(s.get_node("%Create").disabled, "a private table needs a password")
+	s.get_node("%Password").text = "tens"
+	s.get_node("%Password").text_changed.emit("tens")
 	s.get_node("%Create").pressed.emit()
 	_check(Nav.current_route() == &"lobby" and Table.is_host(), "Open table leads to the lobby")
 
@@ -123,6 +136,19 @@ func _test_screens() -> void:
 	_check(Table.lobby.player_count() == 3 and s.get_node("%Start").disabled, "confirming removes the player")
 	s._spots[1].sit_pressed.emit()
 	_check(Table.lobby.seat_of(Player.id) == 1, "Sit here moves you")
+	Table.add_test_player()
+	var ids: Array = Table.lobby.seats.map(func(seat: Dictionary) -> String: return seat["id"])
+	s._spots[0].pick_pressed.emit()
+	_check(s._spots[0].picked, "tapping a player marks them")
+	s._spots[0].pick_pressed.emit()
+	_check(not s._spots[0].picked and Table.lobby.seat_of(ids[0]) == 0, "tapping them again cancels")
+	s._spots[0].pick_pressed.emit()
+	s._spots[2].pick_pressed.emit()
+	_check(Table.lobby.seat_of(ids[0]) == 2 and Table.lobby.seat_of(ids[2]) == 0, "tapping two players swaps them")
+	_check(Table.lobby.can_start() and not s.get_node("%Start").disabled, "bots stay ready, so Start stays open")
+	s._spots[3].pick_pressed.emit()
+	Nav.back()
+	_check(not s._spots[3].picked and not s.get_node("%Confirm").visible, "back cancels a chosen player first")
 	Nav.back()
 	_check(Nav.current_route() == &"lobby" and s.get_node("%Confirm").visible, "back asks before closing the table")
 	Nav.back()

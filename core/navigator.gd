@@ -6,6 +6,7 @@ signal screen_changed(screen: AppScreen)
 
 const ROUTES: Dictionary[StringName, String] = {
 	&"game_select": "res://screens/game_select_screen.tscn",
+	&"play_menu": "res://screens/play_menu_screen.tscn",
 	&"game_detail": "res://screens/game_detail_screen.tscn",
 	&"profile": "res://screens/profile_screen.tscn",
 	&"create_table": "res://screens/create_table_screen.tscn",

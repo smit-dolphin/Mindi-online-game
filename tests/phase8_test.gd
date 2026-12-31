@@ -20,6 +20,8 @@ var _clients: Array[ClientSession] = []
 
 
 func _ready() -> void:
+	# The checks play at once; the countdown has its own.
+	HostSession.countdown_msec = 0
 	_clean()
 	Player.load_from(PROFILE)
 	Player.set_display_name("Asha")
@@ -46,6 +48,7 @@ func _ready() -> void:
 			await _test_host_closes()
 			await _test_removed_while_away()
 			await _test_host_wakes_up()
+			await _test_host_loses_wifi()
 			await _test_drawing()
 		if part in [0, 2]:
 			await _test_deal_ends_while_away()
@@ -350,6 +353,46 @@ func _test_host_wakes_up() -> void:
 	Nav.back_to(&"game_select")
 
 
+func _test_host_loses_wifi() -> void:
+	var real: Callable = Table.has_network
+	var up := [true]
+	Table.has_network = func() -> bool: return up[0]
+	Table.host(TableConfig.create_default(Games.find(&"mindi"), "Asha"))
+	Nav.go(&"join_table")
+	Nav.go(&"lobby")
+	for i in 3:
+		Table.add_test_player()
+	Nav.current_screen.get_node("%Start").pressed.emit()
+	var balance := Chips.wallet.balance + Chips.wallet.held_total()
+
+	up[0] = false
+	Table._next_network_check = 0
+	await _wait(0.2)
+	var m := Table._host_session.current_match
+	var turn := m.rules.turn_seat()
+	await _wait(2.0)
+	_check(_overlay() and m.rules.turn_seat() == turn, "a host without Wi-Fi sees it and the game waits")
+
+	up[0] = true
+	Table._next_network_check = 0
+	await _wait(0.2)
+	_check(not _overlay() and Table._host_session.current_match == m and Chips.wallet.held_total() == 300, "back soon, the same deal goes on")
+
+	up[0] = false
+	Table._next_network_check = 0
+	await _wait(0.2)
+	Table._offline_since -= Table.HOST_OUTAGE_MSEC
+	Table._next_network_check = 0
+	await _wait(0.2)
+	_check(Table._host_session.current_match == null and Nav.current_route() == &"lobby", "gone too long, the deal is cancelled")
+	_check(Chips.wallet.held.is_empty() and Chips.wallet.balance == balance, "and the host's bet is returned")
+	_check("cancelled" in Nav.current_screen.get_node("%Status").text, "and the host is told why")
+	Table.leave()
+	Table.has_network = real
+	Nav.back_to(&"game_select")
+
+
+## A long sleep cuts the players off just like lost Wi-Fi.
 ## Only means something in a window: a headless run draws nothing.
 func _test_drawing() -> void:
 	_check(ProjectSettings.get_setting("application/run/low_processor_mode"), "the screen is only drawn when something changes")

@@ -17,6 +17,8 @@ var _views: Dictionary[String, Dictionary] = {}
 
 
 func _ready() -> void:
+	# The checks play at once; the countdown has its own.
+	HostSession.countdown_msec = 0
 	_clean()
 	Player.load_from(PROFILE)
 	Player.set_display_name("Asha")

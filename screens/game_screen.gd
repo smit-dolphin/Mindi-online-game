@@ -31,15 +31,26 @@ func _ready() -> void:
 	Table.closed.connect(_on_table_closed)
 	Table.connection_changed.connect(_show_connection)
 	%AwayNotice.back_pressed.connect(Table.come_back)
-	%ConnectionLost.leave_pressed.connect(_leave)
+	%ConnectionLost.leave_pressed.connect(_leave_offline)
 	_show_connection()
 	_refresh()
 	_place()
+	_report_shown()
+
+
+## Waits until the table has really been drawn, which takes a while on a slow
+## phone, before the host is told.
+func _report_shown() -> void:
+	for i in 2:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	Table.report_shown()
 
 
 func handle_back() -> bool:
-	if Table.is_reconnecting():
-		_leave()
+	if Table.is_reconnecting() or Table.is_offline():
+		_leave_offline()
 	elif %Confirm.visible:
 		%Confirm.hide()
 	elif %Menu.visible:
@@ -75,12 +86,24 @@ func _leave() -> void:
 	Nav.back_to(&"join_table")
 
 
+## A host goes back to the lobby; a player leaves the table.
+func _leave_offline() -> void:
+	if Table.is_host():
+		Table.end_match()
+	else:
+		_leave()
+
+
 func _show_connection() -> void:
-	%ConnectionLost.visible = Table.is_reconnecting()
+	%ConnectionLost.visible = Table.is_reconnecting() or Table.is_offline()
+	if Table.is_offline():
+		%ConnectionLost.show_host(true)
 
 
 func _refresh() -> void:
 	_table.show_view(Table.game_view)
+	if Table.game_view.get("countdown_msec", 0) > 0:
+		%Countdown.run(Table.game_view["countdown_msec"], Table.game_view.get("waiting", false))
 	%AwayNotice.visible = Table.game_view["idle"]
 	%Pot.text = ChipFormat.amount(Table.game_view["chips"]["pot"])
 	_refresh_result()

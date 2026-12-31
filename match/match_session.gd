@@ -16,12 +16,18 @@ var rules: GameRules
 var turn_msec := TURN_MSEC
 var bot_delay_msec := 900
 var trick_pause_msec := 1_500
+## How long everyone waits before the first turn of the match.
+var countdown_msec := 0
 
 ## Tells whether a bot plays this seat right now.
 var _is_bot: Callable
 var _turn_ends_at := 0
 var _next_step_at := 0
 var _last_poll := 0
+## When the countdown is over. 0 before the first deal.
+var _starts_at := 0
+## True until the host starts the countdown.
+var _waiting := false
 ## Seat -> turns missed in a row.
 var _missed_turns: Dictionary[int, int] = {}
 
@@ -31,13 +37,34 @@ func _init(game_rules: GameRules, is_bot: Callable) -> void:
 	_is_bot = is_bot
 
 
+## Call before the first deal. Nothing moves until start_countdown(); the limit
+## is only there in case that is never called.
+func wait_for_players(limit_msec: int) -> void:
+	_waiting = true
+	_starts_at = Time.get_ticks_msec() + limit_msec + countdown_msec
+
+
+func is_waiting() -> bool:
+	return _waiting
+
+
+func start_countdown() -> void:
+	if not _waiting:
+		return
+	_waiting = false
+	_starts_at = Time.get_ticks_msec() + countdown_msec
+	_continue()
+
+
 func next_deal() -> void:
+	if _starts_at == 0:
+		_starts_at = Time.get_ticks_msec() + countdown_msec
 	rules.start_deal()
 	_continue()
 
 
 func act(seat: int, action: Dictionary) -> bool:
-	if not _apply(seat, action):
+	if _countdown_left() > 0 or not _apply(seat, action):
 		return false
 	_missed_turns.erase(seat)
 	return true
@@ -86,6 +113,9 @@ func poll() -> void:
 
 ## Moves the clock on, so time nobody could use does not count.
 func give_time(msec: int) -> void:
+	# A countdown that nobody could watch waits too.
+	if _starts_at > Time.get_ticks_msec() - msec:
+		_starts_at += msec
 	_turn_ends_at += msec
 	_next_step_at += msec
 	if rules.turn_seat() >= 0:
@@ -101,8 +131,14 @@ func view_for(seat: int) -> Dictionary:
 	view["bots"] = bots
 	view["idle"] = is_idle(seat)
 	view["turn_msec"] = turn_msec
-	view["msec_left"] = maxi(0, _turn_ends_at - Time.get_ticks_msec()) if rules.turn_seat() >= 0 else 0
+	view["msec_left"] = clampi(_turn_ends_at - Time.get_ticks_msec(), 0, turn_msec) if rules.turn_seat() >= 0 else 0
+	view["countdown_msec"] = _countdown_left()
+	view["waiting"] = _waiting
 	return view
+
+
+func _countdown_left() -> int:
+	return maxi(0, _starts_at - Time.get_ticks_msec())
 
 
 func _is_played_by_bot(seat: int) -> bool:
@@ -117,7 +153,8 @@ func _apply(seat: int, action: Dictionary) -> bool:
 
 
 func _continue() -> void:
-	var now := Time.get_ticks_msec()
+	# The clocks only start once the countdown is over.
+	var now := maxi(Time.get_ticks_msec(), _starts_at)
 	_turn_ends_at = now + turn_msec
 	_next_step_at = now + (trick_pause_msec if rules.is_trick_complete() else bot_delay_msec)
 	changed.emit()

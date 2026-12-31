@@ -19,7 +19,7 @@ func _ready() -> void:
 
 func setup(game: GameDefinition) -> void:
 	%Resume.icon = game.logo
-	%RulesView.show_game(game, false)
+	%RulesView.show_game(game)
 
 
 func open() -> void:

@@ -43,6 +43,14 @@ func allowed_bets() -> Array[int]:
 
 ## Returns a message for the host, or an empty string when the table is valid.
 func problem(game: GameDefinition, host_chips: int) -> String:
+	var found := _shared_problem(game, host_chips)
+	if found.is_empty() and is_private and password.is_empty():
+		return "Set a password for a private table."
+	return found
+
+
+## What every phone can check. Only the host knows the password.
+func _shared_problem(game: GameDefinition, host_chips: int) -> String:
 	if game == null or not game.playable or game.id != game_id:
 		return "This game is not available."
 	if table_name.strip_edges().is_empty():
@@ -104,4 +112,4 @@ static func from_dict(data: Dictionary) -> TableConfig:
 	for option in game.options:
 		config.options[option.id] = str(data["options"].get(option.id, data["options"].get(String(option.id), "")))
 	# The host's chips are the host's business, so only the rules are checked.
-	return config if config.problem(game, config.required_chips(game)).is_empty() else null
+	return config if config._shared_problem(game, config.required_chips(game)).is_empty() else null

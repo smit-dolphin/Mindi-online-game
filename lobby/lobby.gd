@@ -56,6 +56,14 @@ func join(player: Dictionary, password: String) -> JoinResult:
 	return JoinResult.OK
 
 
+## Fills a free seat with a player that has no phone and is always ready.
+func add_bot(player: Dictionary) -> bool:
+	if join(player, config.password) != JoinResult.OK:
+		return false
+	seats[seat_of(str(player["id"]))]["bot"] = true
+	return set_ready(str(player["id"]), true)
+
+
 func leave(id: String) -> bool:
 	var seat := seat_of(id)
 	if seat < 0 or id == host_id:
@@ -91,6 +99,22 @@ func move(id: String, to_seat: int) -> bool:
 		return false
 	seats[to_seat] = seats[from_seat]
 	seats[from_seat] = {}
+	changed.emit()
+	return true
+
+
+## Only the host may exchange two players. Both have to say they are ready
+## again, so nobody starts with a partner they did not notice. A bot cannot say
+## it, so it stays ready.
+func swap(by_id: String, first: int, second: int) -> bool:
+	if by_id != host_id or first == second or mini(first, second) < 0 or maxi(first, second) >= seats.size() \
+			or seats[first].is_empty() or seats[second].is_empty():
+		return false
+	var moved := seats[first]
+	seats[first] = seats[second]
+	seats[second] = moved
+	for seat in [first, second]:
+		seats[seat]["ready"] = seats[seat]["id"] == host_id or seats[seat].get("bot", false)
 	changed.emit()
 	return true
 
