@@ -1,0 +1,280 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/components/card_face.gd" id="1"]
+[ext_resource type="Texture2D" path="res://ui/art/icon_crown.png" id="2"]
+[ext_resource type="Texture2D" path="res://ui/art/icon_trophy.png" id="3"]
+
+[node name="MindiGuide" type="HBoxContainer"]
+theme_override_constants/separation = 104
+
+[node name="Panel1" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(496, 600)
+
+[node name="Box" type="Control" parent="Panel1"]
+custom_minimum_size = Vector2(384, 496)
+
+[node name="Card66_-4" type="Control" parent="Panel1/Box"]
+script = ExtResource("1")
+offset_left = 132
+offset_top = -8
+offset_right = 252
+offset_bottom = 162
+pivot_offset = Vector2(60, 85)
+rotation = 0.0
+card_id = 7
+mouse_filter = 2
+
+[node name="Card4_106" type="Control" parent="Panel1/Box"]
+script = ExtResource("1")
+offset_left = 8
+offset_top = 212
+offset_right = 124
+offset_bottom = 377
+pivot_offset = Vector2(58, 82)
+rotation = -0.14
+card_id = 2
+glow = Color(0.498, 0.89, 0.847, 1)
+mouse_filter = 2
+
+[node name="Card68_114" type="Control" parent="Panel1/Box"]
+script = ExtResource("1")
+offset_left = 136
+offset_top = 228
+offset_right = 252
+offset_bottom = 393
+pivot_offset = Vector2(58, 82)
+rotation = 0.0
+card_id = 19
+modulate = Color(0.55, 0.55, 0.55, 1)
+mouse_filter = 2
+
+[node name="Card130_112" type="Control" parent="Panel1/Box"]
+script = ExtResource("1")
+offset_left = 260
+offset_top = 224
+offset_right = 376
+offset_bottom = 389
+pivot_offset = Vector2(58, 82)
+rotation = 0.14
+card_id = 35
+modulate = Color(0.55, 0.55, 0.55, 1)
+mouse_filter = 2
+
+[node name="Text" type="Label" parent="Panel1/Box"]
+theme_type_variation = &"StrongLabel"
+text = "Same suit"
+horizontal_alignment = 1
+offset_left = -30
+offset_top = 430
+offset_right = 414
+offset_bottom = 500
+
+[node name="Number" type="Button" parent="Panel1/Box"]
+theme_type_variation = &"RoundButton"
+text = "1"
+mouse_filter = 2
+focus_mode = 0
+offset_left = -86
+offset_top = -92
+offset_right = 22
+offset_bottom = 16
+
+[node name="Panel2" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(496, 600)
+
+[node name="Box" type="Control" parent="Panel2"]
+custom_minimum_size = Vector2(384, 496)
+
+[node name="Card0_70" type="Control" parent="Panel2/Box"]
+script = ExtResource("1")
+offset_left = 0
+offset_top = 140
+offset_right = 128
+offset_bottom = 322
+pivot_offset = Vector2(64, 91)
+rotation = -0.175
+card_id = 7
+mouse_filter = 2
+
+[node name="Card128_70" type="Control" parent="Panel2/Box"]
+script = ExtResource("1")
+offset_left = 256
+offset_top = 140
+offset_right = 384
+offset_bottom = 322
+pivot_offset = Vector2(64, 91)
+rotation = 0.175
+card_id = 8
+mouse_filter = 2
+
+[node name="Card60_30" type="Control" parent="Panel2/Box"]
+script = ExtResource("1")
+offset_left = 120
+offset_top = 60
+offset_right = 268
+offset_bottom = 270
+pivot_offset = Vector2(74, 105)
+rotation = 0.0
+card_id = 11
+glow = Color(0.941, 0.769, 0.361, 1)
+mouse_filter = 2
+
+[node name="Text" type="Label" parent="Panel2/Box"]
+theme_type_variation = &"StrongLabel"
+text = "High card wins"
+horizontal_alignment = 1
+offset_left = -30
+offset_top = 430
+offset_right = 414
+offset_bottom = 500
+
+[node name="Number" type="Button" parent="Panel2/Box"]
+theme_type_variation = &"RoundButton"
+text = "2"
+mouse_filter = 2
+focus_mode = 0
+offset_left = -86
+offset_top = -92
+offset_right = 22
+offset_bottom = 16
+
+[node name="Panel3" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(496, 600)
+
+[node name="Box" type="Control" parent="Panel3"]
+custom_minimum_size = Vector2(384, 496)
+
+[node name="Card4_72" type="Control" parent="Panel3/Box"]
+script = ExtResource("1")
+offset_left = 8
+offset_top = 144
+offset_right = 144
+offset_bottom = 337
+pivot_offset = Vector2(68, 97)
+rotation = -0.14
+card_id = 12
+mouse_filter = 2
+
+[node name="Card106_58" type="Control" parent="Panel3/Box"]
+script = ExtResource("1")
+offset_left = 212
+offset_top = 116
+offset_right = 360
+offset_bottom = 326
+pivot_offset = Vector2(74, 105)
+rotation = 0.105
+card_id = 13
+glow = Color(0.941, 0.769, 0.361, 1)
+mouse_filter = 2
+
+[node name="icon_crown" type="TextureRect" parent="Panel3/Box"]
+custom_minimum_size = Vector2(120, 100)
+texture = ExtResource("2")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+offset_left = 244
+offset_top = 4
+offset_right = 364
+offset_bottom = 104
+rotation = 0.14
+
+[node name="Text" type="Label" parent="Panel3/Box"]
+theme_type_variation = &"StrongLabel"
+text = "Hukum beats all"
+horizontal_alignment = 1
+offset_left = -30
+offset_top = 430
+offset_right = 414
+offset_bottom = 500
+
+[node name="Number" type="Button" parent="Panel3/Box"]
+theme_type_variation = &"RoundButton"
+text = "3"
+mouse_filter = 2
+focus_mode = 0
+offset_left = -86
+offset_top = -92
+offset_right = 22
+offset_bottom = 16
+
+[node name="Panel4" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(496, 600)
+
+[node name="Box" type="Control" parent="Panel4"]
+custom_minimum_size = Vector2(384, 496)
+
+[node name="Card4_93" type="Control" parent="Panel4/Box"]
+script = ExtResource("1")
+offset_left = 8
+offset_top = 186
+offset_right = 140
+offset_bottom = 373
+pivot_offset = Vector2(66, 94)
+rotation = -0.262
+card_id = 8
+mouse_filter = 2
+
+[node name="Card42_87" type="Control" parent="Panel4/Box"]
+script = ExtResource("1")
+offset_left = 84
+offset_top = 174
+offset_right = 216
+offset_bottom = 361
+pivot_offset = Vector2(66, 94)
+rotation = -0.087
+card_id = 21
+mouse_filter = 2
+
+[node name="Card80_87" type="Control" parent="Panel4/Box"]
+script = ExtResource("1")
+offset_left = 160
+offset_top = 174
+offset_right = 292
+offset_bottom = 361
+pivot_offset = Vector2(66, 94)
+rotation = 0.087
+card_id = 34
+mouse_filter = 2
+
+[node name="Card118_93" type="Control" parent="Panel4/Box"]
+script = ExtResource("1")
+offset_left = 236
+offset_top = 186
+offset_right = 368
+offset_bottom = 373
+pivot_offset = Vector2(66, 94)
+rotation = 0.262
+card_id = 47
+mouse_filter = 2
+
+[node name="icon_trophy" type="TextureRect" parent="Panel4/Box"]
+custom_minimum_size = Vector2(152, 168)
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+offset_left = 116
+offset_top = -20
+offset_right = 268
+offset_bottom = 148
+rotation = 0.0
+
+[node name="Text" type="Label" parent="Panel4/Box"]
+theme_type_variation = &"StrongLabel"
+text = "Collect the tens"
+horizontal_alignment = 1
+offset_left = -30
+offset_top = 430
+offset_right = 414
+offset_bottom = 500
+
+[node name="Number" type="Button" parent="Panel4/Box"]
+theme_type_variation = &"RoundButton"
+text = "4"
+mouse_filter = 2
+focus_mode = 0
+offset_left = -86
+offset_top = -92
+offset_right = 22
+offset_bottom = 16

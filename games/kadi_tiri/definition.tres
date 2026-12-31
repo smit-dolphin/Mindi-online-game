@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GameDefinition" format=3]
+
+[ext_resource type="Script" path="res://games/game_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://ui/art/kadi_tiri.png" id="logo"]
+
+[resource]
+script = ExtResource("1")
+id = &"kadi_tiri"
+title = "Kadi Tiri"
+tagline = "The black three is the card to catch."
+players_text = "Players to be decided"
+rules_text = "Rules will be added with the game."
+logo = ExtResource("logo")
+playable = false

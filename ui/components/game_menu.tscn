@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/components/game_menu.gd" id="1"]
+[ext_resource type="Script" path="res://ui/components/cover.gd" id="2"]
+[ext_resource type="Texture2D" path="res://ui/art/mindi.png" id="3"]
+[ext_resource type="Texture2D" path="res://ui/art/icon_info.png" id="4"]
+[ext_resource type="Texture2D" path="res://ui/art/icon_settings.png" id="5"]
+[ext_resource type="Texture2D" path="res://ui/art/icon_back.png" id="6"]
+[ext_resource type="PackedScene" path="res://ui/components/rules_view.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://ui/components/settings_view.tscn" id="8"]
+
+[node name="GameMenu" type="Control"]
+script = ExtResource("1")
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Shade" type="Control" parent="."]
+script = ExtResource("2")
+mouse_filter = 0
+color = Color(0.01, 0.03, 0.04, 0.72)
+
+[node name="Center" type="CenterContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Tray" type="PanelContainer" parent="Center"]
+unique_name_in_owner = true
+
+[node name="Grid" type="GridContainer" parent="Center/Tray"]
+columns = 2
+theme_override_constants/h_separation = 30
+theme_override_constants/v_separation = 30
+
+[node name="Resume" type="Button" parent="Center/Tray/Grid"]
+unique_name_in_owner = true
+theme_type_variation = &"IconButton"
+custom_minimum_size = Vector2(300, 236)
+text = "Resume"
+icon = ExtResource("3")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="Rules" type="Button" parent="Center/Tray/Grid"]
+unique_name_in_owner = true
+theme_type_variation = &"IconButton"
+custom_minimum_size = Vector2(300, 236)
+text = "Rules"
+icon = ExtResource("4")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="Settings" type="Button" parent="Center/Tray/Grid"]
+unique_name_in_owner = true
+theme_type_variation = &"IconButton"
+custom_minimum_size = Vector2(300, 236)
+text = "Settings"
+icon = ExtResource("5")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="Leave" type="Button" parent="Center/Tray/Grid"]
+unique_name_in_owner = true
+theme_type_variation = &"IconButton"
+custom_minimum_size = Vector2(300, 236)
+text = "Leave"
+icon = ExtResource("6")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="RulesView" parent="." instance=ExtResource("7")]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 196.0
+visible = false
+
+[node name="SettingsView" parent="." instance=ExtResource("8")]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 150.0
+visible = false
+
+[node name="Close" type="Button" parent="."]
+unique_name_in_owner = true
+theme_type_variation = &"IconButton"
+custom_minimum_size = Vector2(124, 124)
+tooltip_text = "Back"
+icon = ExtResource("6")
+icon_alignment = 1
+expand_icon = true
+offset_left = 0
+offset_top = 10
+offset_right = 124
+offset_bottom = 134

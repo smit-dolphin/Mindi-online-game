@@ -1,0 +1,118 @@
+extends AppScreen
+## Holds the table scene of whichever game is being played, and the parts that
+## are the same for all of them: the pot, leaving, and the result of a deal.
+
+var _table: GameTable
+
+
+func _ready() -> void:
+	if Table.game_view.is_empty():
+		push_error("Game screen opened without a game")
+		return
+	_table = (load(Table.lobby.game.table_scene_path) as PackedScene).instantiate()
+	_table.lobby = Table.lobby
+	_table.set_anchors_preset(Control.PRESET_FULL_RECT)
+	%Holder.resized.connect(_place)
+	resized.connect(_place)
+	%Holder.add_child(_table)
+	_table.resized.connect(_place)
+	_table.action_chosen.connect(Table.act)
+	%Menu.setup(Table.lobby.game)
+	%MenuButton.pressed.connect(%Menu.open)
+	%Menu.leave_pressed.connect(_ask_leave)
+	%Result.leave_pressed.connect(_ask_leave)
+	%Result.next_pressed.connect(Table.next_deal)
+	%Result.end_pressed.connect(Table.end_match)
+	%Result.bet_changed.connect(Table.set_bet)
+	%Result.refill_pressed.connect(Table.refill)
+	Table.game_changed.connect(_refresh)
+	Table.changed.connect(_refresh_result)
+	Table.game_ended.connect(_on_game_ended)
+	Table.closed.connect(_on_table_closed)
+	Table.connection_changed.connect(_show_connection)
+	%AwayNotice.back_pressed.connect(Table.come_back)
+	%ConnectionLost.leave_pressed.connect(_leave)
+	_show_connection()
+	_refresh()
+	_place()
+
+
+func handle_back() -> bool:
+	if Table.is_reconnecting():
+		_leave()
+	elif %Confirm.visible:
+		%Confirm.hide()
+	elif %Menu.visible:
+		%Menu.close_top()
+	else:
+		_ask_leave()
+	return true
+
+
+## The table fills the whole screen, also behind notches, and is told where
+## they are.
+func _place() -> void:
+	_table.safe = Rect2(global_position, size)
+	%PotPile.position = _table.pot_position() - Vector2(%PotPile.size.x / 2.0, 0)
+	%MenuButton.position = Vector2(global_position.x - 28.0, 32)
+
+
+func _ask_leave() -> void:
+	if Table.is_host():
+		var text := "Everyone goes back to the lobby."
+		if Table.has_open_bet():
+			text += " This deal does not count and all bets are returned."
+		%Confirm.ask("End game?", text, "End", Table.end_match)
+	else:
+		var text := "A bot plays for you."
+		if Table.has_open_bet():
+			text += " Your bet stays in. Be back before this deal ends to win chips. Otherwise you can only lose them."
+		%Confirm.ask("Leave?", text, "Leave", _leave)
+
+
+func _leave() -> void:
+	Table.leave()
+	Nav.back_to(&"join_table")
+
+
+func _show_connection() -> void:
+	%ConnectionLost.visible = Table.is_reconnecting()
+
+
+func _refresh() -> void:
+	_table.show_view(Table.game_view)
+	%AwayNotice.visible = Table.game_view["idle"]
+	%Pot.text = ChipFormat.amount(Table.game_view["chips"]["pot"])
+	_refresh_result()
+
+
+func _refresh_result() -> void:
+	var view := Table.game_view
+	if view.is_empty():
+		return
+	var was_shown: bool = %Result.visible
+	if view["result"].is_empty():
+		%Result.hide()
+		return
+	var text := _table.describe_result(view)
+	var chips: Dictionary = view["chips"]
+	if chips.get("missed", 0) > 0:
+		text["details"] += "\nYou were away at the end, so you win no chips."
+	elif chips.get("partner_share", 0) > 0:
+		text["details"] += "\nIncludes %s chips from your partner, who was away." % ChipFormat.amount(chips["partner_share"])
+	%Result.show_result(text, chips["payout"] - chips["stake"] if chips["stake"] > 0 else null)
+	if not was_shown:
+		Sfx.play(&"win" if text.get("outcome", 0) > 0 else &"lose")
+	%Result.show_refill(Chips.wallet.can_refill())
+	if Table.is_host():
+		%Result.show_host_controls(Table.lobby.config.allowed_bets(), Table.lobby.config.bet, Table.deal_problem())
+	else:
+		%Result.show_waiting()
+
+
+func _on_game_ended() -> void:
+	Nav.back_to(&"lobby")
+
+
+func _on_table_closed(_message: String) -> void:
+	Nav.back_to(&"join_table")

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GameDefinition" format=3]
+
+[ext_resource type="Script" path="res://games/game_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://ui/art/kachuful.png" id="logo"]
+
+[resource]
+script = ExtResource("1")
+id = &"kachuful"
+title = "Kachuful"
+tagline = "Call your tricks, then take exactly that many."
+players_text = "3 to 6 players"
+rules_text = "Each player bids how many tricks they will take. You score only by matching your bid exactly. Full rules will be added with the game."
+logo = ExtResource("logo")
+playable = false

@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/components/stepper_row.gd" id="1"]
+[ext_resource type="Script" path="res://ui/components/chip_stack.gd" id="2"]
+[ext_resource type="Script" path="res://ui/components/gold_label.gd" id="3"]
+
+[node name="BetStepper" type="VBoxContainer"]
+script = ExtResource("1")
+theme_override_constants/separation = 22
+size_flags_vertical = 4
+
+[node name="Heading" type="Label" parent="."]
+theme_type_variation = &"StrongLabel"
+text = "Bet"
+horizontal_alignment = 1
+
+[node name="Pile" type="CenterContainer" parent="."]
+custom_minimum_size = Vector2(0, 270)
+
+[node name="Stack" type="Control" parent="Pile"]
+unique_name_in_owner = true
+script = ExtResource("2")
+custom_minimum_size = Vector2(190, 270)
+
+[node name="Row" type="HBoxContainer" parent="."]
+theme_override_constants/separation = 20
+
+[node name="Minus" type="Button" parent="Row"]
+unique_name_in_owner = true
+theme_type_variation = &"RoundButton"
+custom_minimum_size = Vector2(116, 116)
+text = "−"
+size_flags_vertical = 4
+mouse_filter = 1
+
+[node name="Value" type="Label" parent="Row"]
+unique_name_in_owner = true
+script = ExtResource("3")
+text = "0"
+theme_override_font_sizes/font_size = 84
+horizontal_alignment = 1
+custom_minimum_size = Vector2(230, 0)
+
+[node name="Plus" type="Button" parent="Row"]
+unique_name_in_owner = true
+theme_type_variation = &"RoundButton"
+custom_minimum_size = Vector2(116, 116)
+text = "+"
+size_flags_vertical = 4
+mouse_filter = 1

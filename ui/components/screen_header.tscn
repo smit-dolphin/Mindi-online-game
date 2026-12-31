@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/components/screen_header.gd" id="1"]
+[ext_resource type="Texture2D" path="res://ui/art/icon_back.png" id="2"]
+[ext_resource type="Texture2D" path="res://ui/art/icon_settings.png" id="3"]
+[ext_resource type="Texture2D" path="res://ui/art/icon_info.png" id="4"]
+[ext_resource type="Texture2D" path="res://ui/art/icon_wifi.png" id="5"]
+[ext_resource type="Script" path="res://ui/components/gold_label.gd" id="6"]
+[ext_resource type="PackedScene" path="res://ui/components/chip_balance.tscn" id="7"]
+[ext_resource type="Script" path="res://ui/components/avatar.gd" id="8"]
+
+[node name="ScreenHeader" type="HBoxContainer"]
+script = ExtResource("1")
+custom_minimum_size = Vector2(0, 144)
+theme_override_constants/separation = 24
+
+[node name="Back" type="Button" parent="."]
+unique_name_in_owner = true
+theme_type_variation = &"IconButton"
+custom_minimum_size = Vector2(124, 124)
+tooltip_text = "Back"
+icon = ExtResource("2")
+icon_alignment = 1
+expand_icon = true
+size_flags_vertical = 4
+
+[node name="Settings" type="Button" parent="."]
+unique_name_in_owner = true
+theme_type_variation = &"IconButton"
+custom_minimum_size = Vector2(128, 128)
+tooltip_text = "Settings"
+icon = ExtResource("3")
+icon_alignment = 1
+expand_icon = true
+size_flags_vertical = 4
+
+[node name="Info" type="Button" parent="."]
+unique_name_in_owner = true
+theme_type_variation = &"IconButton"
+custom_minimum_size = Vector2(116, 116)
+tooltip_text = "How to play"
+icon = ExtResource("4")
+icon_alignment = 1
+expand_icon = true
+size_flags_vertical = 4
+
+[node name="Picture" type="TextureRect" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(144, 132)
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+size_flags_vertical = 4
+
+[node name="Title" type="Label" parent="."]
+unique_name_in_owner = true
+script = ExtResource("6")
+text = ""
+theme_override_font_sizes/font_size = 76
+horizontal_alignment = 0
+size_flags_horizontal = 3
+size_flags_vertical = 4
+text_overrun_behavior = 3
+
+[node name="Chips" parent="." instance=ExtResource("7")]
+size_flags_vertical = 4
+
+[node name="Profile" type="Button" parent="."]
+unique_name_in_owner = true
+theme_type_variation = &"IconButton"
+custom_minimum_size = Vector2(148, 148)
+tooltip_text = "Profile"
+size_flags_vertical = 4
+
+[node name="Avatar" type="Control" parent="Profile"]
+unique_name_in_owner = true
+script = ExtResource("8")
+anchor_right = 1.0
+anchor_bottom = 1.0

@@ -1,0 +1,191 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/components/settings_view.gd" id="1"]
+[ext_resource type="Texture2D" path="res://ui/art/icon_sound.png" id="2"]
+[ext_resource type="Texture2D" path="res://ui/art/switch_off.png" id="3"]
+[ext_resource type="Texture2D" path="res://ui/art/switch_on.png" id="4"]
+[ext_resource type="Texture2D" path="res://ui/art/phone.png" id="5"]
+[ext_resource type="Script" path="res://ui/components/card_face.gd" id="6"]
+
+[node name="SettingsView" type="Container"]
+script = ExtResource("1")
+
+[node name="Row" type="HBoxContainer" parent="."]
+theme_override_constants/separation = 60
+
+[node name="SoundColumn" type="VBoxContainer" parent="Row"]
+custom_minimum_size = Vector2(420, 0)
+theme_override_constants/separation = 26
+
+[node name="Picture" type="Control" parent="Row/SoundColumn"]
+custom_minimum_size = Vector2(380, 320)
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Row/SoundColumn/Picture"]
+custom_minimum_size = Vector2(340, 320)
+texture = ExtResource("2")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+offset_left = 20
+offset_top = 0
+offset_right = 360
+offset_bottom = 320
+
+[node name="Label" type="Label" parent="Row/SoundColumn"]
+theme_type_variation = &"StrongLabel"
+text = "Sound"
+horizontal_alignment = 1
+
+[node name="Sound" type="TextureButton" parent="Row/SoundColumn"]
+unique_name_in_owner = true
+toggle_mode = true
+texture_normal = ExtResource("3")
+texture_pressed = ExtResource("4")
+size_flags_horizontal = 4
+tooltip_text = "Sound"
+
+[node name="VibrationColumn" type="VBoxContainer" parent="Row"]
+custom_minimum_size = Vector2(420, 0)
+theme_override_constants/separation = 26
+
+[node name="Picture" type="Control" parent="Row/VibrationColumn"]
+custom_minimum_size = Vector2(380, 320)
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Row/VibrationColumn/Picture"]
+custom_minimum_size = Vector2(330, 310)
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+offset_left = 25
+offset_top = 5
+offset_right = 355
+offset_bottom = 315
+
+[node name="Label" type="Label" parent="Row/VibrationColumn"]
+theme_type_variation = &"StrongLabel"
+text = "Vibrate"
+horizontal_alignment = 1
+
+[node name="Vibration" type="TextureButton" parent="Row/VibrationColumn"]
+unique_name_in_owner = true
+toggle_mode = true
+texture_normal = ExtResource("3")
+texture_pressed = ExtResource("4")
+size_flags_horizontal = 4
+tooltip_text = "Vibrate"
+
+[node name="FourColoursColumn" type="VBoxContainer" parent="Row"]
+custom_minimum_size = Vector2(420, 0)
+theme_override_constants/separation = 26
+
+[node name="Picture" type="Control" parent="Row/FourColoursColumn"]
+custom_minimum_size = Vector2(380, 320)
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="Card8_32" type="Control" parent="Row/FourColoursColumn/Picture"]
+script = ExtResource("6")
+offset_left = 16
+offset_top = 64
+offset_right = 168
+offset_bottom = 280
+pivot_offset = Vector2(76, 108)
+rotation = -0.262
+card_id = 12
+mouse_filter = 2
+
+[node name="Card42_26" type="Control" parent="Row/FourColoursColumn/Picture"]
+script = ExtResource("6")
+offset_left = 84
+offset_top = 52
+offset_right = 236
+offset_bottom = 268
+pivot_offset = Vector2(76, 108)
+rotation = -0.087
+card_id = 25
+mouse_filter = 2
+
+[node name="Card76_26" type="Control" parent="Row/FourColoursColumn/Picture"]
+script = ExtResource("6")
+offset_left = 152
+offset_top = 52
+offset_right = 304
+offset_bottom = 268
+pivot_offset = Vector2(76, 108)
+rotation = 0.087
+card_id = 38
+mouse_filter = 2
+
+[node name="Card110_32" type="Control" parent="Row/FourColoursColumn/Picture"]
+script = ExtResource("6")
+offset_left = 220
+offset_top = 64
+offset_right = 372
+offset_bottom = 280
+pivot_offset = Vector2(76, 108)
+rotation = 0.262
+card_id = 51
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Row/FourColoursColumn"]
+theme_type_variation = &"StrongLabel"
+text = "4 colours"
+horizontal_alignment = 1
+
+[node name="FourColours" type="TextureButton" parent="Row/FourColoursColumn"]
+unique_name_in_owner = true
+toggle_mode = true
+texture_normal = ExtResource("3")
+texture_pressed = ExtResource("4")
+size_flags_horizontal = 4
+tooltip_text = "4 colours"
+
+[node name="BigCardsColumn" type="VBoxContainer" parent="Row"]
+custom_minimum_size = Vector2(420, 0)
+theme_override_constants/separation = 26
+
+[node name="Picture" type="Control" parent="Row/BigCardsColumn"]
+custom_minimum_size = Vector2(380, 320)
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="Card20_62" type="Control" parent="Row/BigCardsColumn/Picture"]
+script = ExtResource("6")
+offset_left = 40
+offset_top = 124
+offset_right = 156
+offset_bottom = 289
+pivot_offset = Vector2(58, 82)
+rotation = 0.0
+card_id = 24
+mouse_filter = 2
+
+[node name="BigCard" type="Control" parent="Row/BigCardsColumn/Picture"]
+unique_name_in_owner = true
+script = ExtResource("6")
+offset_left = 192
+offset_top = 60
+offset_right = 352
+offset_bottom = 287
+pivot_offset = Vector2(80, 227)
+rotation = 0.0
+card_id = 24
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Row/BigCardsColumn"]
+theme_type_variation = &"StrongLabel"
+text = "Big cards"
+horizontal_alignment = 1
+
+[node name="BigCards" type="TextureButton" parent="Row/BigCardsColumn"]
+unique_name_in_owner = true
+toggle_mode = true
+texture_normal = ExtResource("3")
+texture_pressed = ExtResource("4")
+size_flags_horizontal = 4
+tooltip_text = "Big cards"

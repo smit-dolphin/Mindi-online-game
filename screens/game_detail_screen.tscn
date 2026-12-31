@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://screens/game_detail_screen.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/components/screen_header.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/components/rules_view.tscn" id="3"]
+
+[node name="GameDetailScreen" type="Control"]
+script = ExtResource("1")
+anchor_right = 1.0
+anchor_bottom = 1.0
+backdrop = "stage"
+
+[node name="Header" parent="." instance=ExtResource("2")]
+unique_name_in_owner = true
+anchor_right = 1.0
+offset_bottom = 144.0
+
+[node name="RulesView" parent="." instance=ExtResource("3")]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 196.0

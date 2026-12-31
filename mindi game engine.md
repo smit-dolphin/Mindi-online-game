@@ -1,4 +1,4 @@
-# Mindi Game Engine – Rules Reference
+# Mindi Rules
 
 Source: `engine.js` from the "Tash Adda" artifact (prototype). This file records the rules exactly as that engine implements them, so we can port to GDScript and keep behaviour identical. Items marked **[Variant]** are regional choices worth making configurable.
 
@@ -15,6 +15,8 @@ Scope: Mindi Kot (Mendikot / Dehla Pakad) first. Other games in the engine (2-3-
 - A "mindi" is any card with rank 10.
 
 ## 2. Setup
+
+Play goes **clockwise**: seat `(i + 1) % n` sits to the left of seat `i`, so on screen the next player is on your left.
 
 | Item | Rule |
 |---|---|
@@ -46,6 +48,7 @@ Mindi Kot uses: `hide` (band only), `trump` (pick only), `play`, `trickEnd`, `ro
 | `open` | Open hukum | One card is drawn at random from the deck before play. Its suit is hukum, visible to all. |
 
 ### Band hukum details
+- During the hide phase only the first five cards of each hand are shown. The rest appear once the hukum is hidden. Bots also look at only those five.
 - Hide phase: the chooser removes the card from their hand; it is stored as `S.hid`, chooser seat as `S.hc`.
 - Only a card from the chooser's first five may be hidden.
 - Open phase: a player may **ask to open** (`open` action) only when:
@@ -82,6 +85,8 @@ Let `t = [tens team0, tens team1]` and `k = [tricks team0, tricks team1]`.
 4. Otherwise multiplier **×1**.
 5. Team score: `sc[w] += mult`. A draw scores nothing.
 6. Coins per seat: `(seat on winning team ? +1 : -1) * mult * boot`. A draw gives 0.
+
+The multiplier applies to chips as well as score, so each player must hold **3 x the bet** to be dealt in.
 
 Result object `res = { w, kot, white, k, mult, coin[] }`.
 

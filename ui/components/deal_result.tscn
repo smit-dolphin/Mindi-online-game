@@ -1,0 +1,211 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/components/deal_result.gd" id="1"]
+[ext_resource type="Script" path="res://ui/components/cover.gd" id="2"]
+[ext_resource type="Texture2D" path="res://ui/art/stage.webp" id="3"]
+[ext_resource type="Texture2D" path="res://ui/art/rays.png" id="4"]
+[ext_resource type="Texture2D" path="res://ui/art/glow.png" id="5"]
+[ext_resource type="Script" path="res://ui/components/decor.gd" id="6"]
+[ext_resource type="Script" path="res://ui/components/fit_box.gd" id="7"]
+[ext_resource type="Script" path="res://ui/components/card_fan.gd" id="8"]
+[ext_resource type="Script" path="res://ui/components/gold_label.gd" id="9"]
+[ext_resource type="Texture2D" path="res://ui/art/icon_trophy.png" id="10"]
+[ext_resource type="Texture2D" path="res://ui/art/card_back.png" id="11"]
+[ext_resource type="PackedScene" path="res://ui/components/pill_stepper.tscn" id="12"]
+
+[node name="DealResult" type="Control"]
+script = ExtResource("1")
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Room" type="Control" parent="."]
+script = ExtResource("2")
+mouse_filter = 0
+
+[node name="Stage" type="TextureRect" parent="Room"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+
+[node name="Rays" type="TextureRect" parent="Room"]
+unique_name_in_owner = true
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -900.0
+offset_right = 900.0
+offset_top = -180
+offset_bottom = 1620
+texture = ExtResource("4")
+expand_mode = 1
+mouse_filter = 2
+
+[node name="Shine" type="TextureRect" parent="Room"]
+unique_name_in_owner = true
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -500.0
+offset_right = 500.0
+offset_top = 0
+offset_bottom = 880
+texture = ExtResource("5")
+expand_mode = 1
+mouse_filter = 2
+
+[node name="Party" type="Control" parent="."]
+unique_name_in_owner = true
+script = ExtResource("6")
+kinds = "34242shc"
+places = PackedVector4Array(0.096, 204, 184, -20, 0.188, 96, 120, 30, 0.912, 168, 192, 18, 0.954, 574, 148, 24, 0.047, 582, 116, 14, 0.331, 174, 108, -20, 0.145, 350, 100, 22, 0.85, 646, 92, 20)
+
+[node name="Fit" type="Container" parent="."]
+script = ExtResource("7")
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -160.0
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="Fit"]
+theme_override_constants/separation = 30
+
+[node name="Left" type="VBoxContainer" parent="Fit/Row"]
+custom_minimum_size = Vector2(620, 0)
+alignment = 1
+theme_override_constants/separation = 0
+
+[node name="Cards" type="Control" parent="Fit/Row/Left"]
+unique_name_in_owner = true
+script = ExtResource("8")
+custom_minimum_size = Vector2(620, 340)
+
+[node name="Score" type="Label" parent="Fit/Row/Left"]
+unique_name_in_owner = true
+script = ExtResource("9")
+text = ""
+theme_override_font_sizes/font_size = 92
+horizontal_alignment = 1
+
+[node name="Trophy" type="TextureRect" parent="Fit/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(620, 740)
+texture = ExtResource("10")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+size_flags_vertical = 4
+
+[node name="Right" type="VBoxContainer" parent="Fit/Row"]
+custom_minimum_size = Vector2(660, 0)
+alignment = 1
+theme_override_constants/separation = 18
+
+[node name="Title" type="Label" parent="Fit/Row/Right"]
+unique_name_in_owner = true
+script = ExtResource("9")
+text = ""
+theme_override_font_sizes/font_size = 88
+horizontal_alignment = 0
+
+[node name="Chips" type="Label" parent="Fit/Row/Right"]
+unique_name_in_owner = true
+script = ExtResource("9")
+text = ""
+theme_override_font_sizes/font_size = 170
+horizontal_alignment = 0
+
+[node name="TrickRow" type="HBoxContainer" parent="Fit/Row/Right"]
+unique_name_in_owner = true
+theme_override_constants/separation = 20
+
+[node name="Back" type="TextureRect" parent="Fit/Row/Right/TrickRow"]
+custom_minimum_size = Vector2(60, 90)
+texture = ExtResource("11")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Tricks" type="Label" parent="Fit/Row/Right/TrickRow"]
+unique_name_in_owner = true
+theme_type_variation = &"StrongLabel"
+text = ""
+theme_override_font_sizes/font_size = 60
+
+[node name="Details" type="Label" parent="Fit/Row/Right"]
+unique_name_in_owner = true
+text = ""
+autowrap_mode = 3
+custom_minimum_size = Vector2(640, 0)
+
+[node name="Refill" type="Button" parent="Fit/Row/Right"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 128)
+text = "Get free chips"
+size_flags_horizontal = 0
+
+[node name="Problem" type="Label" parent="."]
+unique_name_in_owner = true
+theme_type_variation = &"PlateLabel"
+text = ""
+horizontal_alignment = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -246.0
+offset_bottom = -168.0
+grow_horizontal = 2
+
+[node name="Buttons" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -140.0
+alignment = 1
+
+[node name="End" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(270, 136)
+text = "End"
+size_flags_horizontal = 0
+
+[node name="A" type="Control" parent="Buttons"]
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="NextBet" parent="Buttons" instance=ExtResource("12")]
+unique_name_in_owner = true
+size_flags_vertical = 4
+
+[node name="B" type="Control" parent="Buttons"]
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Next" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+theme_type_variation = &"PrimaryButton"
+custom_minimum_size = Vector2(280, 136)
+text = "Next"
+
+[node name="Waiting" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -140.0
+
+[node name="Leave" type="Button" parent="Waiting"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 136)
+text = "Leave"
+
+[node name="Space" type="Control" parent="Waiting"]
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Text" type="Label" parent="Waiting"]
+theme_type_variation = &"PlateLabel"
+text = "Waiting for the host"
+size_flags_vertical = 4

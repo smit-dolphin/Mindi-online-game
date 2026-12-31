@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GameDefinition" format=3]
+
+[ext_resource type="Script" path="res://games/game_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://ui/art/two_three_five.png" id="logo"]
+
+[resource]
+script = ExtResource("1")
+id = &"two_three_five"
+title = "2-3-5"
+tagline = "Three players, three different targets."
+players_text = "3 players"
+rules_text = "Thirty cards are dealt, ten each. The players must take 2, 3 and 5 tricks. Full rules will be added with the game."
+logo = ExtResource("logo")
+playable = false

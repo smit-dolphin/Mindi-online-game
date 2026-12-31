@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/components/confirm_dialog.gd" id="1"]
+[ext_resource type="Script" path="res://ui/components/cover.gd" id="2"]
+[ext_resource type="Script" path="res://ui/components/popup_tray.gd" id="3"]
+[ext_resource type="Texture2D" path="res://ui/art/icon_back.png" id="4"]
+[ext_resource type="Script" path="res://ui/components/gold_label.gd" id="5"]
+[ext_resource type="Script" path="res://ui/components/avatar.gd" id="6"]
+
+[node name="ConfirmDialog" type="Control"]
+script = ExtResource("1")
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Shade" type="Control" parent="."]
+script = ExtResource("2")
+mouse_filter = 0
+color = Color(0.01, 0.03, 0.04, 0.62)
+
+[node name="Center" type="CenterContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Tray" type="PanelContainer" parent="Center"]
+unique_name_in_owner = true
+script = ExtResource("3")
+custom_minimum_size = Vector2(770, 0)
+picture = ExtResource("4")
+picture_height = 210
+
+[node name="Box" type="VBoxContainer" parent="Center/Tray"]
+theme_override_constants/separation = 40
+
+[node name="Gap" type="Control" parent="Center/Tray/Box"]
+custom_minimum_size = Vector2(0, 48)
+
+[node name="Title" type="Label" parent="Center/Tray/Box"]
+unique_name_in_owner = true
+script = ExtResource("5")
+text = ""
+theme_override_font_sizes/font_size = 72
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="Center/Tray/Box"]
+unique_name_in_owner = true
+text = ""
+horizontal_alignment = 1
+autowrap_mode = 3
+custom_minimum_size = Vector2(600, 0)
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Tray/Box"]
+theme_override_constants/separation = 76
+alignment = 1
+
+[node name="Cancel" type="Button" parent="Center/Tray/Box/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(250, 128)
+text = "Cancel"
+
+[node name="Confirm" type="Button" parent="Center/Tray/Box/Buttons"]
+unique_name_in_owner = true
+theme_type_variation = &"PrimaryButton"
+custom_minimum_size = Vector2(250, 128)
+text = "OK"
+
+[node name="Avatar" type="Control" parent="Center/Tray/Box/Gap"]
+unique_name_in_owner = true
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -110.0
+offset_top = -150.0
+offset_right = 110.0
+offset_bottom = 70.0
+mouse_filter = 2
+script = ExtResource("6")

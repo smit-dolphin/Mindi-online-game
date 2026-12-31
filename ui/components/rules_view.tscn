@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/components/rules_view.gd" id="1"]
+[ext_resource type="Script" path="res://ui/components/fit_box.gd" id="2"]
+
+[node name="RulesView" type="VBoxContainer"]
+script = ExtResource("1")
+theme_override_constants/separation = 84
+
+[node name="Guide" type="Container" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2")
+size_flags_vertical = 3
+
+[node name="Tray" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+size_flags_vertical = 3
+
+[node name="Scroll" type="ScrollContainer" parent="Tray"]
+horizontal_scroll_mode = 0
+
+[node name="Rules" type="RichTextLabel" parent="Tray/Scroll"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+bbcode_enabled = true
+fit_content = true
+mouse_filter = 1
+
+[node name="Buttons" type="HBoxContainer" parent="."]
+theme_override_constants/separation = 96
+alignment = 1
+
+[node name="Play" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+theme_type_variation = &"PrimaryButton"
+custom_minimum_size = Vector2(380, 128)
+text = "Play"
+
+[node name="All" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 128)
+text = "All rules"
+
+[node name="ComingSoon" type="Label" parent="Buttons"]
+unique_name_in_owner = true
+theme_type_variation = &"PlateLabel"
+text = "Coming soon"
+size_flags_vertical = 4

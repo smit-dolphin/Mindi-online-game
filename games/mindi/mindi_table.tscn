@@ -1,0 +1,143 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://games/mindi/mindi_table.gd" id="1"]
+[ext_resource type="Script" path="res://ui/components/hukum_mark.gd" id="2"]
+[ext_resource type="Texture2D" path="res://ui/art/card_spot.png" id="3"]
+[ext_resource type="Script" path="res://ui/components/ten_slots.gd" id="4"]
+[ext_resource type="Texture2D" path="res://ui/art/card_back.png" id="5"]
+[ext_resource type="Script" path="res://ui/components/hand_view.gd" id="6"]
+[ext_resource type="Script" path="res://ui/components/name_plate.gd" id="7"]
+
+[sub_resource type="StyleBoxEmpty" id="none"]
+
+[node name="MindiTable" type="Control"]
+script = ExtResource("1")
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Hukum" type="Control" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2")
+offset_left = 0
+offset_top = 0
+offset_right = 180
+offset_bottom = 280
+
+[node name="Seats" type="Control" parent="."]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Trick" type="Control" parent="."]
+unique_name_in_owner = true
+mouse_filter = 2
+
+[node name="Spot" type="TextureRect" parent="Trick"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(184, 261)
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 0
+mouse_filter = 2
+offset_left = -92
+offset_top = 20
+offset_right = 92
+offset_bottom = 281
+
+[node name="Scores" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+theme_type_variation = &"PlatePanel"
+mouse_filter = 2
+
+[node name="Rows" type="VBoxContainer" parent="Scores"]
+theme_override_constants/separation = 10
+
+[node name="OurRow" type="HBoxContainer" parent="Scores/Rows"]
+theme_override_constants/separation = 20
+
+[node name="Team" type="Label" parent="Scores/Rows/OurRow"]
+theme_type_variation = &"PlateLabel"
+text = "Us"
+custom_minimum_size = Vector2(112, 0)
+theme_override_styles/normal = SubResource("none")
+theme_override_colors/font_color = Color(0.561, 0.929, 0.878, 1)
+
+[node name="OurTens" type="Control" parent="Scores/Rows/OurRow"]
+unique_name_in_owner = true
+script = ExtResource("4")
+size_flags_vertical = 4
+
+[node name="Back" type="TextureRect" parent="Scores/Rows/OurRow"]
+custom_minimum_size = Vector2(42, 62)
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+size_flags_vertical = 4
+
+[node name="OurTricks" type="Label" parent="Scores/Rows/OurRow"]
+unique_name_in_owner = true
+theme_type_variation = &"StrongLabel"
+text = "0"
+custom_minimum_size = Vector2(56, 0)
+
+[node name="TheirRow" type="HBoxContainer" parent="Scores/Rows"]
+theme_override_constants/separation = 20
+
+[node name="Team" type="Label" parent="Scores/Rows/TheirRow"]
+theme_type_variation = &"PlateLabel"
+text = "Them"
+custom_minimum_size = Vector2(112, 0)
+theme_override_styles/normal = SubResource("none")
+theme_override_colors/font_color = Color(0.965, 0.788, 0.643, 1)
+
+[node name="TheirTens" type="Control" parent="Scores/Rows/TheirRow"]
+unique_name_in_owner = true
+script = ExtResource("4")
+size_flags_vertical = 4
+
+[node name="Back" type="TextureRect" parent="Scores/Rows/TheirRow"]
+custom_minimum_size = Vector2(42, 62)
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+size_flags_vertical = 4
+
+[node name="TheirTricks" type="Label" parent="Scores/Rows/TheirRow"]
+unique_name_in_owner = true
+theme_type_variation = &"StrongLabel"
+text = "0"
+custom_minimum_size = Vector2(56, 0)
+
+[node name="Hand" type="Control" parent="."]
+unique_name_in_owner = true
+script = ExtResource("6")
+
+[node name="Open" type="Button" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 128)
+text = "Open"
+
+[node name="Play" type="Button" parent="."]
+unique_name_in_owner = true
+theme_type_variation = &"PrimaryButton"
+custom_minimum_size = Vector2(0, 128)
+text = "Play"
+
+[node name="Prompt" type="Label" parent="."]
+unique_name_in_owner = true
+script = ExtResource("7")
+
+[node name="ToastBox" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+theme_type_variation = &"PlatePanel"
+modulate = Color(1, 1, 1, 0)
+mouse_filter = 2
+
+[node name="Toast" type="Label" parent="ToastBox"]
+unique_name_in_owner = true
+theme_type_variation = &"StrongLabel"
+text = ""

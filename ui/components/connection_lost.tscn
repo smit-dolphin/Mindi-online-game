@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/components/connection_lost.gd" id="1"]
+[ext_resource type="Script" path="res://ui/components/cover.gd" id="2"]
+[ext_resource type="Script" path="res://ui/components/popup_tray.gd" id="3"]
+[ext_resource type="Texture2D" path="res://ui/art/icon_wifi.png" id="4"]
+[ext_resource type="Script" path="res://ui/components/gold_label.gd" id="5"]
+
+[node name="ConnectionLost" type="Control"]
+script = ExtResource("1")
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Shade" type="Control" parent="."]
+script = ExtResource("2")
+mouse_filter = 0
+color = Color(0.01, 0.03, 0.04, 0.62)
+
+[node name="Center" type="CenterContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Tray" type="PanelContainer" parent="Center"]
+unique_name_in_owner = true
+script = ExtResource("3")
+custom_minimum_size = Vector2(770, 0)
+picture = ExtResource("4")
+picture_height = 230
+
+[node name="Box" type="VBoxContainer" parent="Center/Tray"]
+theme_override_constants/separation = 40
+
+[node name="Gap" type="Control" parent="Center/Tray/Box"]
+custom_minimum_size = Vector2(0, 48)
+
+[node name="Title" type="Label" parent="Center/Tray/Box"]
+script = ExtResource("5")
+text = "Reconnecting"
+theme_override_font_sizes/font_size = 72
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="Center/Tray/Box"]
+text = "A bot plays for you. Be back before the deal ends to win chips."
+horizontal_alignment = 1
+autowrap_mode = 3
+custom_minimum_size = Vector2(600, 0)
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Tray/Box"]
+theme_override_constants/separation = 76
+alignment = 1
+
+[node name="Leave" type="Button" parent="Center/Tray/Box/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 128)
+text = "Leave"

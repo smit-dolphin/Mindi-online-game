@@ -10,18 +10,38 @@ config_version=5
 
 [application]
 
-config/name="mindi-online-game"
+config/name="Card Games"
+run/main_scene="res://core/main.tscn"
+config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "GL Compatibility")
+run/max_fps=60
+run/low_processor_mode=true
 config/icon="res://icon.svg"
+
+[autoload]
+
+Games="*res://games/game_registry.gd"
+Table="*res://lobby/table_service.gd"
+Nav="*res://core/navigator.gd"
+Player="*res://player/player_service.gd"
+Chips="*res://chips/chips_service.gd"
+Settings="*res://core/settings.gd"
+Sfx="*res://core/sfx.gd"
 
 [display]
 
-window/size/viewport_width=2400
+window/size/viewport_width=1440
 window/size/viewport_height=1080
 window/size/window_width_override=1200
 window/size/window_height_override=540
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[gui]
+
+common/default_scroll_deadzone=24
+theme/custom="res://ui/theme/app_theme.tres"
 
 [input_devices]
 
@@ -33,7 +53,9 @@ pointing/emulate_touch_from_mouse=true
 
 [rendering]
 
+textures/canvas_textures/default_texture_filter=2
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.024, 0.063, 0.071, 1)

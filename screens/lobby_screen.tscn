@@ -1,0 +1,175 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://screens/lobby_screen.gd" id="1"]
+[ext_resource type="Script" path="res://ui/components/cover.gd" id="2"]
+[ext_resource type="Script" path="res://ui/components/chip_stack.gd" id="3"]
+[ext_resource type="Texture2D" path="res://ui/art/chip_spade_black.png" id="4"]
+[ext_resource type="Texture2D" path="res://ui/art/chip_diamond_blue.png" id="5"]
+[ext_resource type="Texture2D" path="res://ui/art/chip_heart_red.png" id="6"]
+[ext_resource type="Script" path="res://ui/components/gold_label.gd" id="7"]
+[ext_resource type="PackedScene" path="res://ui/components/screen_header.tscn" id="8"]
+[ext_resource type="Texture2D" path="res://ui/art/icon_wifi.png" id="9"]
+[ext_resource type="PackedScene" path="res://ui/components/connection_lost.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://ui/components/confirm_dialog.tscn" id="11"]
+
+[node name="LobbyScreen" type="Control"]
+script = ExtResource("1")
+anchor_right = 1.0
+anchor_bottom = 1.0
+backdrop = "table"
+
+[node name="Table" type="Control" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2")
+mouse_filter = 2
+
+[node name="Options" type="Control" parent="Table"]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Pile" type="Control" parent="Table"]
+unique_name_in_owner = true
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -180.0
+offset_right = 180.0
+offset_top = 256
+offset_bottom = 586
+mouse_filter = 2
+
+[node name="Stack0" type="Control" parent="Table/Pile"]
+script = ExtResource("3")
+offset_left = 0
+offset_top = 50
+offset_right = 146
+offset_bottom = 256
+chip = ExtResource("4")
+count = 3
+
+[node name="Stack1" type="Control" parent="Table/Pile"]
+script = ExtResource("3")
+offset_left = 214
+offset_top = 30
+offset_right = 360
+offset_bottom = 256
+chip = ExtResource("5")
+count = 4
+
+[node name="Stack2" type="Control" parent="Table/Pile"]
+script = ExtResource("3")
+offset_left = 102
+offset_top = 34
+offset_right = 260
+offset_bottom = 292
+chip = ExtResource("6")
+count = 5
+
+[node name="Pot" type="Label" parent="Table/Pile"]
+unique_name_in_owner = true
+script = ExtResource("7")
+text = ""
+theme_override_font_sizes/font_size = 92
+horizontal_alignment = 1
+offset_left = -60
+offset_top = 280
+offset_right = 420
+offset_bottom = 390
+
+[node name="Status" type="Label" parent="Table"]
+unique_name_in_owner = true
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -320.0
+offset_right = 320.0
+offset_top = 500.0
+offset_bottom = 738.0
+mouse_filter = 2
+
+[node name="Seats" type="Control" parent="Table"]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Header" parent="." instance=ExtResource("8")]
+unique_name_in_owner = true
+anchor_right = 1.0
+offset_bottom = 144.0
+
+[node name="Corner" type="VBoxContainer" parent="."]
+anchor_top = 1.0
+anchor_bottom = 1.0
+grow_vertical = 0
+theme_override_constants/separation = 34
+
+[node name="Refill" type="Button" parent="Corner"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 128)
+text = "Get free chips"
+
+[node name="AddTest" type="Button" parent="Corner"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 116)
+text = "Add bot"
+size_flags_horizontal = 0
+
+[node name="AddressPill" type="PanelContainer" parent="Corner"]
+unique_name_in_owner = true
+theme_type_variation = &"PillPanel"
+custom_minimum_size = Vector2(0, 124)
+
+[node name="Row" type="HBoxContainer" parent="Corner/AddressPill"]
+theme_override_constants/separation = 18
+
+[node name="Icon" type="TextureRect" parent="Corner/AddressPill/Row"]
+custom_minimum_size = Vector2(84, 80)
+texture = ExtResource("9")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Address" type="Label" parent="Corner/AddressPill/Row"]
+unique_name_in_owner = true
+theme_type_variation = &"StrongLabel"
+text = ""
+
+[node name="Go" type="HBoxContainer" parent="."]
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="Start" type="Button" parent="Go"]
+unique_name_in_owner = true
+theme_type_variation = &"PrimaryButton"
+custom_minimum_size = Vector2(400, 148)
+text = "Start"
+
+[node name="Ready" type="Button" parent="Go"]
+unique_name_in_owner = true
+theme_type_variation = &"PrimaryButton"
+custom_minimum_size = Vector2(400, 148)
+text = "Ready"
+toggle_mode = true
+
+[node name="ConnectionLost" parent="." instance=ExtResource("10")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Confirm" parent="." instance=ExtResource("11")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0

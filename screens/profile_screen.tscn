@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://screens/profile_screen.gd" id="1"]
+[ext_resource type="Script" path="res://ui/components/decor.gd" id="2"]
+[ext_resource type="PackedScene" path="res://ui/components/screen_header.tscn" id="3"]
+[ext_resource type="Script" path="res://ui/components/fit_box.gd" id="4"]
+[ext_resource type="Script" path="res://ui/components/avatar.gd" id="5"]
+
+[node name="ProfileScreen" type="Control"]
+script = ExtResource("1")
+anchor_right = 1.0
+anchor_bottom = 1.0
+backdrop = "felt"
+
+[node name="Decor" type="Control" parent="."]
+script = ExtResource("2")
+kinds = "ch"
+places = PackedVector4Array(0.953, 950, 116, 16, 0.045, 952, 120, -16)
+
+[node name="Header" parent="." instance=ExtResource("3")]
+unique_name_in_owner = true
+anchor_right = 1.0
+offset_bottom = 144.0
+
+[node name="Fit" type="Container" parent="."]
+script = ExtResource("4")
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 176.0
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="Fit"]
+theme_override_constants/separation = 150
+
+[node name="Me" type="VBoxContainer" parent="Fit/Row"]
+theme_override_constants/separation = 30
+alignment = 1
+
+[node name="Preview" type="Control" parent="Fit/Row/Me"]
+unique_name_in_owner = true
+script = ExtResource("5")
+custom_minimum_size = Vector2(310, 310)
+size_flags_horizontal = 4
+
+[node name="NameField" type="LineEdit" parent="Fit/Row/Me"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 120)
+alignment = 1
+placeholder_text = "Your name"
+
+[node name="NameError" type="Label" parent="Fit/Row/Me"]
+unique_name_in_owner = true
+theme_type_variation = &"AccentLabel"
+text = ""
+horizontal_alignment = 1
+custom_minimum_size = Vector2(0, 48)
+
+[node name="Choices" type="GridContainer" parent="Fit/Row/Me"]
+unique_name_in_owner = true
+columns = 4
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 42
+theme_override_constants/v_separation = 36
+
+[node name="Tray" type="PanelContainer" parent="Fit/Row"]
+custom_minimum_size = Vector2(900, 740)
+size_flags_vertical = 4
+
+[node name="Box" type="VBoxContainer" parent="Fit/Row/Tray"]
+theme_override_constants/separation = 54
+
+[node name="Scroll" type="ScrollContainer" parent="Fit/Row/Tray/Box"]
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Margin" type="MarginContainer" parent="Fit/Row/Tray/Box/Scroll"]
+size_flags_horizontal = 3
+theme_override_constants/margin_right = 44
+
+[node name="History" type="VBoxContainer" parent="Fit/Row/Tray/Box/Scroll/Margin"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_override_constants/separation = 20
+
+[node name="Held" type="Label" parent="Fit/Row/Tray/Box"]
+unique_name_in_owner = true
+theme_type_variation = &"AccentLabel"
+text = ""
+horizontal_alignment = 1
+
+[node name="Refill" type="Button" parent="Fit/Row/Tray/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 128)
+text = "Refill"
+theme_override_constants/icon_max_width = 52
+theme_override_constants/h_separation = 18

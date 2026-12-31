@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="GameDefinition" format=3]
+
+[ext_resource type="Script" path="res://games/game_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://ui/art/mindi.png" id="logo"]
+
+[ext_resource type="Script" path="res://games/game_option.gd" id="2"]
+
+[sub_resource type="Resource" id="hukum"]
+script = ExtResource("2")
+id = &"hukum"
+label = "Hukum"
+values = PackedStringArray("hide", "cut")
+value_labels = PackedStringArray("Hide", "Cut")
+pictures = PackedStringArray("back", "card:18")
+
+[sub_resource type="Resource" id="decks"]
+script = ExtResource("2")
+id = &"decks"
+label = "Decks"
+values = PackedStringArray("1", "2")
+value_labels = PackedStringArray("One", "Two")
+pictures = PackedStringArray("deck:1", "deck:2")
+
+[resource]
+script = ExtResource("1")
+id = &"mindi"
+title = "Mindi"
+tagline = "Two teams. Capture the tens."
+players_text = "4 players, 2 teams"
+rules_text = "[color=#f0c45c]Goal[/color]
+Win tricks that contain tens. Each ten is a mindi. The team with more tens wins the deal. If the tens are level, the team with more tricks wins.
+
+[color=#f0c45c]Teams[/color]
+Partners sit opposite each other.
+
+[color=#f0c45c]Playing a trick[/color]
+Follow the suit that was led if you can. If you cannot, play any card. The highest hukum wins the trick. With no hukum in it, the highest card of the led suit wins. The winner leads next.
+
+[color=#f0c45c]Cut Hukum[/color]
+A deal starts without a hukum. The first player who cannot follow suit sets it with the card they play.
+
+[color=#f0c45c]Hide Hukum[/color]
+The player after the dealer hides one of their first five cards face down. Its suit is the hukum. A player who cannot follow suit may ask to open it, and must then play a hukum card if they have one.
+
+[color=#f0c45c]Two decks[/color]
+Everyone gets 26 cards and there are eight tens. If two identical cards are in one trick, the one played first is higher.
+
+[color=#f0c45c]Special wins[/color]
+Kot: your team takes every ten.
+Whitewash: your team takes every trick."
+logo = ExtResource("logo")
+playable = true
+team_count = 2
+max_bet_multiplier = 3
+options = Array[ExtResource("2")]([SubResource("hukum"), SubResource("decks")])
+rules_path = "res://games/mindi/mindi_rules.gd"
+table_scene_path = "res://games/mindi/mindi_table.tscn"
+guide_scene_path = "res://games/mindi/mindi_guide.tscn"

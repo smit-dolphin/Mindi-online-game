@@ -1,0 +1,92 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://screens/game_select_screen.gd" id="1"]
+[ext_resource type="Script" path="res://ui/components/decor.gd" id="2"]
+[ext_resource type="Script" path="res://ui/components/cover.gd" id="3"]
+[ext_resource type="Texture2D" path="res://ui/art/glow.png" id="4"]
+[ext_resource type="Script" path="res://ui/components/gold_label.gd" id="5"]
+[ext_resource type="PackedScene" path="res://ui/components/screen_header.tscn" id="6"]
+
+[node name="GameSelectScreen" type="Control"]
+script = ExtResource("1")
+anchor_right = 1.0
+anchor_bottom = 1.0
+backdrop = "stage"
+
+[node name="Decor" type="Control" parent="."]
+script = ExtResource("2")
+kinds = "shdcdh"
+places = PackedVector4Array(0.079, 450, 140, -20, 0.358, 238, 92, 24, 0.654, 272, 112, -14, 0.861, 314, 148, 18, 0.139, 274, 68, 30, 0.961, 554, 108, -26)
+
+[node name="Glow" type="Control" parent="."]
+script = ExtResource("3")
+mouse_filter = 2
+
+[node name="Light" type="TextureRect" parent="Glow"]
+custom_minimum_size = Vector2(1000, 900)
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -500.0
+offset_right = 500.0
+offset_top = 40
+offset_bottom = 940
+
+[node name="Tiles" type="Control" parent="."]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="."]
+unique_name_in_owner = true
+script = ExtResource("5")
+text = ""
+theme_override_font_sizes/font_size = 104
+horizontal_alignment = 1
+anchor_right = 1.0
+offset_top = 694.0
+offset_bottom = 822.0
+z_index = 2
+
+[node name="TableButtons" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+anchor_top = 1.0
+anchor_bottom = 1.0
+anchor_right = 1.0
+offset_top = -128.0
+theme_override_constants/separation = 96
+alignment = 1
+
+[node name="Create" type="Button" parent="TableButtons"]
+unique_name_in_owner = true
+theme_type_variation = &"PrimaryButton"
+custom_minimum_size = Vector2(390, 128)
+text = "Create"
+
+[node name="Join" type="Button" parent="TableButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(390, 128)
+text = "Join"
+
+[node name="ComingSoon" type="CenterContainer" parent="."]
+unique_name_in_owner = true
+anchor_top = 1.0
+anchor_bottom = 1.0
+anchor_right = 1.0
+offset_top = -128.0
+mouse_filter = 2
+
+[node name="Text" type="Label" parent="ComingSoon"]
+theme_type_variation = &"PlateLabel"
+text = "Coming soon"
+theme_override_font_sizes/font_size = 52
+
+[node name="Header" parent="." instance=ExtResource("6")]
+unique_name_in_owner = true
+anchor_right = 1.0
+offset_bottom = 144.0
+is_first_screen = true

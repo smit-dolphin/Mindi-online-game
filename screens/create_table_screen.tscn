@@ -1,0 +1,148 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://screens/create_table_screen.gd" id="1"]
+[ext_resource type="Script" path="res://ui/components/decor.gd" id="2"]
+[ext_resource type="PackedScene" path="res://ui/components/screen_header.tscn" id="3"]
+[ext_resource type="Script" path="res://ui/components/fit_box.gd" id="4"]
+[ext_resource type="PackedScene" path="res://ui/components/bet_stepper.tscn" id="5"]
+[ext_resource type="Texture2D" path="res://ui/art/icon_lock.png" id="6"]
+[ext_resource type="Texture2D" path="res://ui/art/icon_settings.png" id="7"]
+[ext_resource type="Script" path="res://ui/components/cover.gd" id="8"]
+[ext_resource type="PackedScene" path="res://ui/components/stepper_row.tscn" id="9"]
+
+[node name="CreateTableScreen" type="Control"]
+script = ExtResource("1")
+anchor_right = 1.0
+anchor_bottom = 1.0
+backdrop = "felt"
+
+[node name="Decor" type="Control" parent="."]
+script = ExtResource("2")
+kinds = "sd"
+places = PackedVector4Array(0.048, 944, 128, -20, 0.955, 940, 120, 16)
+
+[node name="Header" parent="." instance=ExtResource("3")]
+unique_name_in_owner = true
+anchor_right = 1.0
+offset_bottom = 144.0
+
+[node name="Fit" type="Container" parent="."]
+script = ExtResource("4")
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 140.0
+offset_bottom = -256.0
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="Fit"]
+theme_override_constants/separation = 110
+
+[node name="GameRows" type="HBoxContainer" parent="Fit/Row"]
+unique_name_in_owner = true
+theme_override_constants/separation = 110
+
+[node name="StartBet" parent="Fit/Row" instance=ExtResource("5")]
+unique_name_in_owner = true
+
+[node name="Message" type="Label" parent="."]
+unique_name_in_owner = true
+text = ""
+horizontal_alignment = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+anchor_right = 1.0
+offset_top = -246.0
+offset_bottom = -184.0
+
+[node name="Buttons" type="HBoxContainer" parent="."]
+anchor_top = 1.0
+anchor_bottom = 1.0
+anchor_right = 1.0
+offset_top = -140.0
+alignment = 1
+theme_override_constants/separation = 90
+
+[node name="Privacy" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+theme_type_variation = &"PillButton"
+custom_minimum_size = Vector2(330, 132)
+text = "Public"
+icon = ExtResource("6")
+toggle_mode = true
+
+[node name="Create" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+theme_type_variation = &"PrimaryButton"
+custom_minimum_size = Vector2(430, 140)
+text = "Open"
+
+[node name="More" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+theme_type_variation = &"PillButton"
+custom_minimum_size = Vector2(330, 132)
+text = "More"
+icon = ExtResource("7")
+
+[node name="MorePanel" type="Control" parent="."]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+visible = false
+
+[node name="Shade" type="Control" parent="MorePanel"]
+script = ExtResource("8")
+mouse_filter = 0
+color = Color(0.01, 0.03, 0.04, 0.62)
+
+[node name="Fit" type="Container" parent="MorePanel"]
+script = ExtResource("4")
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Tray" type="PanelContainer" parent="MorePanel/Fit"]
+
+[node name="Box" type="VBoxContainer" parent="MorePanel/Fit/Tray"]
+theme_override_constants/separation = 60
+
+[node name="Columns" type="HBoxContainer" parent="MorePanel/Fit/Tray/Box"]
+theme_override_constants/separation = 100
+
+[node name="Names" type="VBoxContainer" parent="MorePanel/Fit/Tray/Box/Columns"]
+custom_minimum_size = Vector2(640, 0)
+theme_override_constants/separation = 40
+
+[node name="TableName" type="LineEdit" parent="MorePanel/Fit/Tray/Box/Columns/Names"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 120)
+placeholder_text = "Table name"
+
+[node name="Password" type="LineEdit" parent="MorePanel/Fit/Tray/Box/Columns/Names"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 120)
+placeholder_text = "Password (optional)"
+
+[node name="PrivacyNote" type="Label" parent="MorePanel/Fit/Tray/Box/Columns/Names"]
+unique_name_in_owner = true
+theme_type_variation = &"MutedLabel"
+text = ""
+autowrap_mode = 3
+custom_minimum_size = Vector2(640, 0)
+
+[node name="Bets" type="VBoxContainer" parent="MorePanel/Fit/Tray/Box/Columns"]
+custom_minimum_size = Vector2(810, 0)
+theme_override_constants/separation = 56
+
+[node name="MinBet" parent="MorePanel/Fit/Tray/Box/Columns/Bets" instance=ExtResource("9")]
+unique_name_in_owner = true
+label = "Lowest bet"
+
+[node name="MaxBet" parent="MorePanel/Fit/Tray/Box/Columns/Bets" instance=ExtResource("9")]
+unique_name_in_owner = true
+label = "Highest bet"
+
+[node name="Done" type="Button" parent="MorePanel/Fit/Tray/Box"]
+unique_name_in_owner = true
+theme_type_variation = &"PrimaryButton"
+custom_minimum_size = Vector2(360, 128)
+text = "Done"
+size_flags_horizontal = 4

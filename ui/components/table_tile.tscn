@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/components/table_tile.gd" id="1"]
+[ext_resource type="Script" path="res://ui/components/chip_stack.gd" id="2"]
+[ext_resource type="Script" path="res://ui/components/gold_label.gd" id="3"]
+[ext_resource type="Texture2D" path="res://ui/art/icon_lock.png" id="4"]
+[ext_resource type="Script" path="res://ui/components/name_plate.gd" id="5"]
+
+[node name="TableTile" type="Button"]
+script = ExtResource("1")
+theme_type_variation = &"IconButton"
+
+[node name="Bet" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+offset_left = 130
+offset_top = 130
+offset_right = 530
+offset_bottom = 280
+alignment = 1
+theme_override_constants/separation = 18
+mouse_filter = 2
+
+[node name="Stack" type="Control" parent="Bet"]
+unique_name_in_owner = true
+script = ExtResource("2")
+custom_minimum_size = Vector2(100, 140)
+
+[node name="Amount" type="Label" parent="Bet"]
+unique_name_in_owner = true
+script = ExtResource("3")
+text = ""
+theme_override_font_sizes/font_size = 64
+horizontal_alignment = 1
+
+[node name="Lock" type="TextureRect" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 84)
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+offset_left = 60
+offset_top = 434
+offset_right = 132
+offset_bottom = 518
+
+[node name="Name" type="Label" parent="."]
+unique_name_in_owner = true
+script = ExtResource("5")
+
+[node name="Note" type="Label" parent="."]
+unique_name_in_owner = true
+script = ExtResource("5")
