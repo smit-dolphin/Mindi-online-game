@@ -132,9 +132,10 @@ func next_deal() -> void:
 ## Why the next deal cannot start, or an empty string.
 func deal_problem() -> String:
 	var needed := lobby.config.required_chips(lobby.game)
+	var betting := _betting_seats()
 	for seat in lobby.seats.size():
-		if _is_betting(seat) and lobby.seats[seat]["chips"] < needed:
-			return "%s needs %s chips for this bet." % [lobby.seats[seat]["name"], ChipFormat.amount(needed)]
+		if betting[seat] and lobby.seats[seat]["chips"] < needed:
+			return "%s doesn't have enough chips." % lobby.seats[seat]["name"]
 	return ""
 
 
@@ -302,6 +303,7 @@ func _on_peer_left(peer: int) -> void:
 
 
 func _send_lobby() -> void:
+	lobby.chip_problem = deal_problem()
 	var snapshot := lobby.to_dict()
 	for peer: int in _player_of:
 		_transport.send(peer, {"type": Protocol.LOBBY, "lobby": snapshot})
@@ -309,10 +311,7 @@ func _send_lobby() -> void:
 
 func _deal() -> void:
 	_deals += 1
-	var betting: Array[bool] = []
-	for seat in lobby.seats.size():
-		betting.append(_is_betting(seat))
-	bets.open("%s/%d" % [_match_id, _deals], lobby.config.bet, lobby.game.max_bet_multiplier, betting)
+	bets.open("%s/%d" % [_match_id, _deals], lobby.config.bet, lobby.game.max_bet_multiplier, _betting_seats())
 	for seat in lobby.seats.size():
 		lobby.seats[seat]["chips"] -= bets.stakes[seat]
 	_send_lobby()
@@ -335,9 +334,18 @@ func _settle() -> void:
 	_send_lobby()
 
 
-## Bots play with the house's chips. A player who is away bets on no further deals.
-func _is_betting(seat: int) -> bool:
-	return not _is_away(seat)
+## Bots never bet, and a player who is away bets on no further deals. Without a
+## real player on both sides nobody bets: there would be no one to win from.
+func _betting_seats() -> Array[bool]:
+	var betting: Array[bool] = []
+	var sides := {}
+	for seat in lobby.seats.size():
+		betting.append(not _is_away(seat))
+		if betting[seat]:
+			sides[lobby.side_of(seat)] = true
+	if sides.size() < 2:
+		betting.fill(false)
+	return betting
 
 
 ## Not connected, or connected but not playing.
@@ -355,6 +363,9 @@ func _view_for(seat: int) -> Dictionary:
 func _send_game() -> void:
 	if current_match.rules.is_deal_over() and bets.is_open():
 		_settle()
+	if current_match.rules.is_deal_over():
+		# A player who left or came back changes who has to pay for the next deal.
+		_send_lobby()
 	for peer: int in _player_of:
 		_transport.send(peer, {"type": Protocol.GAME, "view": _view_for(lobby.seat_of(_player_of[peer]))})
 	game_received.emit(_view_for(lobby.seat_of(lobby.host_id)))

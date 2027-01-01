@@ -158,6 +158,7 @@ func _on_lobby(snapshot: Variant) -> void:
 	else:
 		lobby.seats = fresh.seats
 		lobby.config = fresh.config
+		lobby.chip_problem = fresh.chip_problem
 		if _reconnecting:
 			_reconnecting = false
 			reconnected.emit()

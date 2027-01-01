@@ -1,68 +1,57 @@
 class_name HukumMark
 extends Control
-## The hukum lying on the table under a crown, always named "HUKUM": its suit
-## large on a card when open, a face-down card while hidden, an empty spot when
-## there is none yet. No chips, which would read as a bet.
+## The hukum in the corner: one card under a crown. Face down with a lock while
+## hidden, golden once open, faint when there is none yet.
 
-const EMPTY := preload("res://ui/art/card_spot.png")
-const CARD := Vector2(132, 188)
-const CREAM := Color("f6ead2")
-const GOLD := Color("f0c45c")
-const DARK := Color("12292b")
-const TITLE := "HUKUM"
-const TITLE_SIZE := 40
+const SIZE := Vector2(156, 206)
+const CARD_WIDTH := 100.0
+const CARD := Rect2((SIZE.x - CARD_WIDTH) / 2.0, SIZE.y - CARD_WIDTH * CardFace.RATIO, CARD_WIDTH, CARD_WIDTH * CardFace.RATIO)
+const GLOW := Color("ffd873")
 
-var _suit := -1
+var _card := -1
 var _is_hidden := false
+var _face := CardFace.new()
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	custom_minimum_size = Vector2(180, 280)
+	custom_minimum_size = SIZE
+	size = SIZE
+	pivot_offset = CARD.get_center()
+	_face.position = CARD.position
+	_face.size = CARD.size
+	# The crown and the lock are drawn over the card.
+	_face.show_behind_parent = true
+	add_child(_face)
+	_show_face()
 
 
-func _ready() -> void:
-	# The four colour setting changes the suit on the card.
-	Settings.changed.connect(queue_redraw)
+## With is_hidden, a card is only given to the player who hid it.
+func show_hukum(card: int, is_hidden: bool) -> void:
+	if card == _card and is_hidden == _is_hidden:
+		return
+	_card = card
+	_is_hidden = is_hidden
+	_show_face()
+	queue_redraw()
+	if is_inside_tree() and (card >= 0 or is_hidden):
+		create_tween().tween_property(self, "scale", Vector2.ONE, 0.6).from(Vector2(1.5, 1.5)) \
+				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-## With is_hidden, a suit is only given to the player who hid it.
-func show_hukum(suit: int, is_hidden: bool) -> void:
-	if suit != _suit or is_hidden != _is_hidden:
-		_suit = suit
-		_is_hidden = is_hidden
-		queue_redraw()
+func _show_face() -> void:
+	var is_open := _card >= 0 and not _is_hidden
+	_face.card_id = _card
+	_face.is_hukum = _card >= 0
+	_face.glow = GLOW if is_open else Color.TRANSPARENT
+	_face.modulate.a = 1.0 if _card >= 0 or _is_hidden else 0.45
 
 
 func _draw() -> void:
-	var middle := size.x / 2.0
-	var card := Rect2(Vector2(middle - CARD.x / 2.0, 62.0), CARD)
-	var is_set := _suit >= 0 or _is_hidden
+	var fade := 1.0 if _card >= 0 or _is_hidden else 0.45
 	if _is_hidden:
-		draw_texture_rect(Art.CARD_BACK, card, false)
-		# Only the player who hid it sees which suit it is.
-		if _suit >= 0:
-			draw_circle(card.get_center(), 50.0, CREAM, true, -1.0, true)
-			draw_circle(card.get_center(), 50.0, GOLD, false, 6.0, true)
-			SuitPainter.draw(self, _suit, card.get_center(), 32.0, SuitPainter.color_of(_suit))
-	elif _suit >= 0:
-		_draw_box(card, CREAM, 18)
-		SuitPainter.draw(self, _suit, card.get_center() - Vector2(0, 6), 52.0, SuitPainter.color_of(_suit))
-	else:
-		draw_texture_rect(EMPTY, card, false, Color(1, 1, 1, 0.7))
-	Art.draw_fitted(self, Art.CROWN, Rect2(middle - 58, 0, 116, 96), Color.WHITE if is_set else Color(1, 1, 1, 0.45))
-	var plate := Rect2(middle - 82, 228, 164, 52)
-	_draw_box(plate, DARK, 26)
-	var font := get_theme_font(&"font", &"StrongLabel")
-	var baseline := plate.get_center().y + (font.get_ascent(TITLE_SIZE) - font.get_descent(TITLE_SIZE)) / 2.0
-	draw_string(font, Vector2(plate.position.x, baseline), TITLE, HORIZONTAL_ALIGNMENT_CENTER,
-			plate.size.x, TITLE_SIZE, GOLD)
-
-
-func _draw_box(rect: Rect2, color: Color, corner: int) -> void:
-	var box := StyleBoxFlat.new()
-	box.bg_color = color
-	box.border_color = GOLD
-	box.set_border_width_all(5)
-	box.set_corner_radius_all(corner)
-	draw_style_box(box, rect)
+		# A small lock in the corner leaves the hider's own card readable.
+		var lock := Rect2(CARD.end.x - 44, CARD.end.y - 50, 50, 56) if _card >= 0 \
+				else Rect2(CARD.get_center() - Vector2(35, 38), Vector2(70, 76))
+		Art.draw_fitted(self, Art.LOCK, lock)
+	Art.draw_fitted(self, Art.CROWN, Rect2(SIZE.x / 2.0 - 42, 4, 84, 60), Color(1, 1, 1, fade))

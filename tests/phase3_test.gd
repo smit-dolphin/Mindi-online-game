@@ -46,8 +46,8 @@ func _test_config() -> void:
 	var c := TableConfig.create_default(_mindi, "Asha")
 	_check(c.problem(_mindi, 10_000).is_empty(), "the default table is valid")
 	_check(c.seat_count == 4 and c.options == {&"hukum": "hide", &"decks": "1"}, "Mindi defaults: 4 players, Hide, one deck")
-	_check(c.required_chips(_mindi) == 300, "a 100 bet needs 300 chips")
-	_check(not c.problem(_mindi, 299).is_empty(), "the host needs enough chips too")
+	_check(c.required_chips(_mindi) == 100, "a 100 bet needs 100 chips")
+	_check(not c.problem(_mindi, 99).is_empty(), "the host needs enough chips too")
 	c.bet = 1_000
 	_check(not c.problem(_mindi, 10_000).is_empty(), "a bet above the limit is refused")
 	c.bet = 100
@@ -71,7 +71,7 @@ func _test_lobby() -> void:
 	var l := Lobby.create(config, _mindi, _person("host"))
 	_check(l.player_count() == 1 and l.seat_of("host") == 0 and not l.can_start(), "the host sits down first")
 	_check(l.join(_person("a"), "wrong") == Lobby.JoinResult.WRONG_PASSWORD, "wrong password is refused")
-	_check(l.join(_person("a", 299), "tens") == Lobby.JoinResult.NOT_ENOUGH_CHIPS, "too few chips is refused")
+	_check(l.join(_person("a", 99), "tens") == Lobby.JoinResult.NOT_ENOUGH_CHIPS, "too few chips is refused")
 	_check(l.join({}, "tens") == Lobby.JoinResult.INVALID, "a player without an id is refused")
 	for id: String in ["a", "b", "stranger"]:
 		l.join(_person(id), "tens")

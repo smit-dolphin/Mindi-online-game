@@ -51,7 +51,7 @@ Whitewash: your team takes every trick."
 logo = ExtResource("logo")
 playable = true
 team_count = 2
-max_bet_multiplier = 3
+max_bet_multiplier = 1
 options = Array[ExtResource("2")]([SubResource("hukum"), SubResource("decks")])
 rules_path = "res://games/mindi/mindi_rules.gd"
 table_scene_path = "res://games/mindi/mindi_table.tscn"

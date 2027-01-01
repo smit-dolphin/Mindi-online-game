@@ -16,6 +16,8 @@ var hands: Array[Array] = []
 var trick: Array[Dictionary] = []
 ## -1 until known.
 var hukum := -1
+## The card that made the suit the hukum, for all to see. -1 until known.
+var hukum_card := -1
 var hidden_card := -1
 var chooser := -1
 ## The seat that just opened the hukum and must play one if it can.
@@ -25,6 +27,8 @@ var dealer := -1
 var tricks_won: Array[int] = []
 ## Tens captured by each team, as card ids.
 var tens: Array[Array] = [[], []]
+## The same tens by the seat that took them.
+var seat_tens: Array[Array] = []
 var scores: Array[int] = [0, 0]
 var last_winner := -1
 var result := {}
@@ -55,10 +59,14 @@ func start_deal() -> void:
 		hands.append(cards.slice(seat * per_hand, (seat + 1) * per_hand))
 	trick.clear()
 	hukum = -1
+	hukum_card = -1
 	hidden_card = -1
 	must_trump_seat = -1
 	last_winner = -1
 	tens = [[], []]
+	seat_tens.clear()
+	for seat in seat_count:
+		seat_tens.append([])
 	tricks_won.resize(seat_count)
 	tricks_won.fill(0)
 	result = {}
@@ -121,6 +129,7 @@ func resolve_trick() -> void:
 	for play in trick:
 		if Card.rank(play["card"]) == 10:
 			tens[last_winner % 2].append(play["card"])
+			seat_tens[last_winner].append(play["card"])
 	tricks_won[last_winner] += 1
 	trick.clear()
 	if hidden_card < 0 and hands.all(func(hand: Array) -> bool: return hand.is_empty()):
@@ -130,12 +139,14 @@ func resolve_trick() -> void:
 		turn = last_winner
 
 
-## Each loser pays each winner one bet, two for a Kot, three for a Whitewash.
+## One bet won or lost, whatever the win. A Kot or Whitewash only adds to the score.
 func chip_results() -> Array[int]:
 	var results: Array[int] = []
 	for seat in seat_count:
-		var multiplier: int = result["multiplier"] if result["winner"] >= 0 else 0
-		results.append(multiplier if seat % 2 == result["winner"] else -multiplier)
+		if result["winner"] < 0:
+			results.append(0)
+		else:
+			results.append(1 if seat % 2 == result["winner"] else -1)
 	return results
 
 
@@ -152,9 +163,10 @@ func view_for(seat: int) -> Dictionary:
 		"hand": hand, "counts": counts, "trick": trick.duplicate(true),
 		"legal": hand if phase == Phase.HIDE and seat == turn else legal_cards(seat),
 		"can_open": can_open(seat), "must_trump": must_trump_seat == seat and not _of_suit(hands[seat], hukum).is_empty(),
-		"hide_mode": hide_mode, "hukum": hukum, "chooser": chooser, "is_hidden": hidden_card >= 0,
+		"hide_mode": hide_mode, "hukum": hukum, "hukum_card": hukum_card, "chooser": chooser, "is_hidden": hidden_card >= 0,
 		"hidden_card": hidden_card if seat == chooser else -1,
-		"tricks": tricks_won.duplicate(), "tens": tens.duplicate(true), "scores": scores.duplicate(),
+		"tricks": tricks_won.duplicate(), "tens": tens.duplicate(true),
+		"seat_tens": seat_tens.duplicate(true), "scores": scores.duplicate(),
 		"last_winner": last_winner, "best": -1 if trick.is_empty() else int(_best_play(hukum)["seat"]),
 		"event": _event, "result": result,
 	}
@@ -174,6 +186,7 @@ func _open(seat: int) -> bool:
 	if not can_open(seat):
 		return false
 	hukum = Card.suit(hidden_card)
+	hukum_card = hidden_card
 	hands[chooser].append(hidden_card)
 	hidden_card = -1
 	must_trump_seat = seat
@@ -189,6 +202,7 @@ func _play(seat: int, card: int) -> bool:
 	must_trump_seat = -1
 	if not hide_mode and hukum < 0 and Card.suit(card) != _led_suit():
 		hukum = Card.suit(card)
+		hukum_card = card
 		_announce("cut", seat)
 	if trick.size() == seat_count:
 		last_winner = _best_play(hukum)["seat"]

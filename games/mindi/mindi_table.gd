@@ -1,5 +1,5 @@
 extends GameTable
-## Draws a Mindi view: seats, the trick, the hukum, scores and the hand.
+## Draws a Mindi view: seats, the trick, the hukum, won tricks and the hand.
 ## Decides nothing: legal moves come from the host.
 
 const BADGE := preload("res://ui/components/player_badge.tscn")
@@ -11,6 +11,12 @@ const TRICK_OFFSETS: Array[Vector2] = [Vector2(0, 150), Vector2(-200, 4), Vector
 const TRICK_ANGLES: Array[float] = [-3.0, -7.0, 2.0, 8.0]
 const SUIT_NAMES: Array[String] = ["Spades", "Hearts", "Clubs", "Diamonds"]
 const BADGE_SIZE := 180.0
+## The middle of the green felt, from the top of the screen.
+const FELT_MIDDLE := 526.0
+## The middle of the pile of chips, from its own top.
+const POT_MIDDLE := 160.0
+## My team and the other one, as in the lobby.
+const TEAM_COLORS: Array[Color] = [Color("8fede0"), Color("f6c9a4")]
 ## On narrower screens names and buttons go above the hand instead of beside it.
 const WIDE_FROM := 1700.0
 
@@ -18,6 +24,7 @@ var _view := {}
 var _two_decks := false
 var _trick_scale := 1.0
 var _badges: Array[PlayerBadge] = []
+var _piles: Array[WonPile] = []
 ## Seat -> card lying on the table.
 var _trick_cards: Dictionary[int, CardFace] = {}
 var _turn_ends_at := 0
@@ -27,19 +34,18 @@ var _last_event := -1
 func _ready() -> void:
 	_two_decks = lobby.config.options.get(&"decks", "1") == "2"
 	%Hand.allow_two_rows = _two_decks
-	for slots: TenSlots in [%OurTens, %TheirTens]:
-		slots.slots = 8 if _two_decks else 4
 	for seat in lobby.seats.size():
 		var badge: PlayerBadge = BADGE.instantiate()
 		%Seats.add_child(badge)
 		_badges.append(badge)
+		var pile := WonPile.new()
+		%Won.add_child(pile)
+		_piles.append(pile)
 	%Hand.card_chosen.connect(_on_card_chosen)
 	%Hand.selection_changed.connect(func(card: int) -> void: %Play.disabled = card < 0)
 	%Play.pressed.connect(func() -> void: %Hand.choose_selected())
 	%Open.pressed.connect(func() -> void: action_chosen.emit({"kind": "open"}))
 	resized.connect(_layout)
-	%Scores.resized.connect(_layout)
-	%Scores.reset_size.call_deferred()
 
 
 func _process(_delta: float) -> void:
@@ -66,9 +72,9 @@ func show_view(view: Dictionary) -> void:
 	_show_seats()
 	_show_trick(not is_first)
 	_show_hukum()
-	_show_scores()
+	_show_won()
 	_show_prompt()
-	%Hand.show_cards(view["hand"], view["legal"], view["turn"] == view["me"])
+	%Hand.show_cards(view["hand"], view["legal"], view["turn"] == view["me"], view["hukum"])
 	if view["event"]["id"] != _last_event:
 		_last_event = view["event"]["id"]
 		_show_event(view["event"])
@@ -79,10 +85,32 @@ func show_view(view: Dictionary) -> void:
 
 func pot_position() -> Vector2:
 	if not _is_wide():
-		return Vector2(365, 352)
+		return Vector2(368, FELT_MIDDLE - POT_MIDDLE * pot_scale())
 	# Clear of the card played by the player on the left.
 	var x := minf(size.x * 0.292, size.x / 2.0 - 292.0 * _trick_scale - 135.0)
-	return Vector2(x, 270 if _two_decks else 310)
+	# My won tricks reach higher with two decks.
+	return Vector2(x, FELT_MIDDLE - POT_MIDDLE - (26.0 if _two_decks else 0.0))
+
+
+func pot_scale() -> float:
+	return 1.0 if _is_wide() else 0.72
+
+
+## The winners and what they took jump for joy.
+func celebrate(view: Dictionary) -> void:
+	for seat in _badges.size():
+		if seat % 2 != view["result"]["winner"]:
+			continue
+		for node: Control in [_badges[seat], _piles[seat]]:
+			node.pivot_offset = node.size / 2.0
+			if node is WonPile:
+				node.pivot_offset.x = node.size.x if node.from_right else 0.0
+			# The last trick lands first.
+			var tween := node.create_tween().set_trans(Tween.TRANS_SINE)
+			tween.tween_interval(0.35)
+			for i in 2:
+				tween.tween_property(node, "scale", Vector2(1.16, 1.16), 0.18)
+				tween.tween_property(node, "scale", Vector2.ONE, 0.22)
 
 
 func describe_result(view: Dictionary) -> Dictionary:
@@ -95,9 +123,9 @@ func describe_result(view: Dictionary) -> Dictionary:
 		title = "You win" if outcome > 0 else "You lose"
 	var lines := PackedStringArray()
 	if result["whitewash"]:
-		lines.append("Whitewash: every trick, ×3")
+		lines.append("Whitewash: every trick, 3 points")
 	elif result["kot"]:
-		lines.append("Kot: every ten, ×2")
+		lines.append("Kot: every ten, 2 points")
 	lines.append("Match %d – %d" % [view["scores"][mine], view["scores"][1 - mine]])
 	return {
 		"title": title, "outcome": outcome, "details": "\n".join(lines), "cards": view["tens"][mine],
@@ -132,9 +160,9 @@ func _layout() -> void:
 	_trick_scale = clampf(size.x / 1900.0, 0.84, 1.0) * (0.87 if _two_decks else 1.0)
 	%Trick.position = _trick_center()
 	%Trick.scale = Vector2(_trick_scale, _trick_scale * TILT)
-	%Scores.position = Vector2(edges.x + 128.0, 32)
-	%Hukum.position = Vector2(size.x - pot_position().x - %Hukum.size.x / 2.0, pot_position().y - 30.0)
+	%Hukum.position = Vector2(size.x - edges.y - HukumMark.SIZE.x, 14)
 	_layout_badges(wide, edges)
+	_layout_piles(wide, edges)
 
 	var play_size := Vector2(272, 140)
 	var play_left := size.x - maxf(52.0, edges.y - 12.0) - play_size.x
@@ -155,7 +183,7 @@ func _layout() -> void:
 
 func _layout_badges(wide: bool, edges: Vector2) -> void:
 	var side_y := 344.0 if _two_decks and wide else 372.0
-	var backs := Vector2(140, -104) if wide else Vector2(112, -124)
+	var backs := Vector2(140, -104) if wide else Vector2(100, -124)
 	for seat in _badges.size():
 		var badge := _badges[seat]
 		badge.diameter = BADGE_SIZE
@@ -169,12 +197,43 @@ func _layout_badges(wide: bool, edges: Vector2) -> void:
 				badge.backs_offset = backs
 			2:
 				badge.diameter = 168.0
-				# Centred, but clear of the scores on narrow screens.
-				badge.position = Vector2(maxf(size.x / 2.0 - 84.0, %Scores.position.x + %Scores.size.x + 44.0), 14)
+				badge.position = Vector2(size.x / 2.0 - 84.0, 14)
 				badge.backs_offset = Vector2(186, 34)
 			3:
 				badge.position = Vector2(size.x - edges.y - 6.0 - BADGE_SIZE, side_y)
 				badge.backs_offset = Vector2(-backs.x, backs.y)
+
+
+## In front of each player, clear of the pot, the trick and the hand.
+func _layout_piles(wide: bool, edges: Vector2) -> void:
+	var beside := BADGE_SIZE + 50.0
+	# Between the cards the players at the sides hold and the trick.
+	var side_edge := 360.0 if wide else 310.0
+	var side_y := 214.0
+	if wide:
+		side_y = 222.0 if _two_decks else 236.0
+	for seat in _piles.size():
+		var pile := _piles[seat]
+		var place := _position_of(seat)
+		pile.color = TEAM_COLORS[place % 2]
+		pile.from_right = place >= 2
+		pile.max_width = 300.0 if not wide else 360.0
+		match place:
+			0:
+				if not wide:
+					pile.max_width = 420.0
+					pile.position = Vector2(edges.x + beside, 698)
+				elif _two_decks:
+					# The hand has two rows and needs the room beside me.
+					pile.position = Vector2(edges.x + 42.0, 632)
+				else:
+					pile.position = Vector2(edges.x + 270.0, 676)
+			1:
+				pile.position = Vector2(edges.x + side_edge, side_y)
+			2:
+				pile.position = Vector2(size.x / 2.0 - 150.0 - pile.max_width, 78)
+			3:
+				pile.position = Vector2(size.x - edges.y - side_edge - pile.max_width, side_y)
 
 
 func _trick_center() -> Vector2:
@@ -225,6 +284,7 @@ func _show_trick(animated: bool) -> void:
 	var is_done: bool = _view["phase"] == MindiRules.Phase.TRICK_DONE
 	var best: int = _view["last_winner"] if is_done else int(_view.get("best", -1))
 	for seat: int in _trick_cards:
+		_trick_cards[seat].is_hukum = Card.suit(_trick_cards[seat].card_id) == _view["hukum"]
 		_trick_cards[seat].glow = CardFace.WINNING if seat == best else Color.TRANSPARENT
 	if is_done:
 		var winner: CardFace = _trick_cards[best]
@@ -232,11 +292,11 @@ func _show_trick(animated: bool) -> void:
 		winner.create_tween().tween_property(winner, "scale", Vector2(1.15, 1.15), 0.2).set_delay(0.25)
 
 
-## A collected card flies to the player who won the trick.
+## A collected card flies to the tricks of the player who won it.
 func _sweep(face: CardFace) -> void:
 	var tween := face.create_tween().set_parallel()
 	if _view["last_winner"] >= 0:
-		var to := _on_table(_badges[_view["last_winner"]].card_anchor()) - TRICK_CARD / 2.0
+		var to := _on_table(_piles[_view["last_winner"]].card_anchor()) - TRICK_CARD / 2.0
 		tween.tween_property(face, "position", to, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_property(face, "scale", Vector2(0.4, 0.4), 0.3)
 	tween.tween_property(face, "modulate:a", 0.0, 0.3)
@@ -250,22 +310,15 @@ func _on_table(point: Vector2) -> Vector2:
 
 func _show_hukum() -> void:
 	if _view["hukum"] >= 0:
-		%Hukum.show_hukum(_view["hukum"], false)
+		%Hukum.show_hukum(_view["hukum_card"], false)
 	else:
 		# Only the player who hid the card is told which one it is.
-		var hidden: int = _view["hidden_card"]
-		%Hukum.show_hukum(Card.suit(hidden) if hidden >= 0 else -1, _view["is_hidden"])
+		%Hukum.show_hukum(_view["hidden_card"], _view["is_hidden"])
 
 
-func _show_scores() -> void:
-	var mine: int = _view["me"] % 2
-	var tricks := [0, 0]
-	for seat in _view["tricks"].size():
-		tricks[seat % 2] += _view["tricks"][seat]
-	%OurTens.show_cards(_view["tens"][mine])
-	%TheirTens.show_cards(_view["tens"][1 - mine])
-	%OurTricks.text = str(tricks[mine])
-	%TheirTricks.text = str(tricks[1 - mine])
+func _show_won() -> void:
+	for seat in _piles.size():
+		_piles[seat].show_won(_view["tricks"][seat], _view["seat_tens"][seat], _view["hukum"])
 
 
 func _show_prompt() -> void:
@@ -283,7 +336,10 @@ func _place_prompt() -> void:
 	var left := 0.0
 	var right := size.x
 	if not _is_wide():
+		var mine := _piles[_view["me"]]
 		left = _edges().x + BADGE_SIZE + 10.0
+		if mine.used_width() > 0.0:
+			left = mine.position.x + mine.used_width() + 20.0
 		right = %Open.position.x if _view["can_open"] else %Play.position.x
 	%Prompt.show_text(%Prompt.text, Vector2((left + right) / 2.0, 636 if _two_decks and _is_wide() else 700), right - left)
 
@@ -296,6 +352,9 @@ func _prompt_text(is_mine: bool) -> String:
 		return ""
 	if _view["must_trump"]:
 		return "Play %s" % SUIT_NAMES[_view["hukum"]]
+	if _view["can_open"] and not _is_wide():
+		# No room beside both buttons, which say the same.
+		return ""
 	if _view["hand"].is_empty():
 		return "Open your last card"
 	if _view["trick"].is_empty():
@@ -320,11 +379,8 @@ func _show_event(event: Dictionary) -> void:
 		"cut":
 			%Toast.text = "%s cut: %s" % [who, SUIT_NAMES[event["suit"]]]
 	%ToastBox.reset_size()
-	# Under the hukum, or on narrow screens above the trick.
-	var middle := Vector2(size.x / 2.0, 262)
-	if _is_wide():
-		middle = Vector2(size.x - pot_position().x, %Hukum.position.y + %Hukum.size.y)
-	%ToastBox.position = middle - Vector2(%ToastBox.size.x / 2.0, 0)
+	# Under the hukum, where no card of the trick lies.
+	%ToastBox.position = %Hukum.position + Vector2(%Hukum.size.x - %ToastBox.size.x, %Hukum.size.y + 12.0)
 	%ToastBox.modulate.a = 1.0
 	%ToastBox.create_tween().tween_property(%ToastBox, "modulate:a", 0.0, 0.4).set_delay(2.4)
 

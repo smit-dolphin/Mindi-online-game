@@ -151,13 +151,13 @@ The game rules do not change.
 ## Chips
 
 - A new player starts with 10,000 chips. They are for play only, with no purchase or cash-out.
-- Before each deal the host sets one equal bet within the table limits. Three times that is held from each player, because a Whitewash costs three bets.
-- After the deal each loser pays each winner one bet, two for a Kot, three for a Whitewash. A draw returns everything.
+- Before each deal the host sets one equal bet within the table limits. It is held from each player until the deal ends, and is the most they can lose.
+- After the deal the losers pay their bets to the winners. A Kot or Whitewash gives extra score points, never extra chips. A draw returns everything.
 - The rules class only reports bets won or lost per seat (`chip_results`). `match/deal_bets.gd` turns that into chips for any game, and refunds everyone if the numbers do not add up to zero.
 - Every bet has an id (`match/deal`). Holding or settling the same id twice does nothing, so repeated messages cannot move chips twice.
 - Each player's phone checks that a bet is within the limits it agreed to when joining.
 - **Away when the deal ends** (closed the app, left, lost contact, or missed two turns in a row): a loss is paid as usual, but a win only returns the bet. The winnings go to the partner who stayed. Back before the end means nothing changes. If no partner with a bet stayed, nobody gets them.
-- Bots play with the house's chips. A player who left bets on no further deals.
+- Bots never bet. The winners share what the losers paid, so no chips appear or vanish. If one side has only bots, nobody bets on that deal. A player who left bets on no further deals.
 
 ## Risks
 
@@ -186,7 +186,7 @@ The default is what will be built unless you choose otherwise.
 | # | Question | Default |
 |---|---|---|
 | 6 | When do players bet? | **Built as:** one equal bet per player before each deal, set by the host within the table limits |
-| 7 | Do Kot (x2) and Whitewash (x3) multiply the chips? | **Built as:** yes. Each player needs three times the bet in hand to be dealt in, and it is held until the deal ends |
+| 7 | Do Kot (x2) and Whitewash (x3) multiply the chips? | **Decided:** no. They only multiply the score, so nobody loses more than their bet |
 | 8 | What happens on a full draw? | **Built as:** everyone is refunded |
 | 9 | What happens when a player disconnects? | **Decided:** a bot takes over at once. The player can rejoin and take the seat back. Away at the end: no winnings, they go to the partner |
 | 10 | What happens when chips run out? | Free refill to 10,000 when below 1,000 with no open bets |

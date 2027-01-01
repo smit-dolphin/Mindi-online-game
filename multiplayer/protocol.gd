@@ -3,7 +3,7 @@ extends RefCounted
 ## Message types. Raise VERSION whenever a message changes, so phones with
 ## different app versions refuse each other instead of misbehaving.
 
-const VERSION := 8
+const VERSION := 10
 
 
 ## The message type as text. A message can hold anything, and comparing values

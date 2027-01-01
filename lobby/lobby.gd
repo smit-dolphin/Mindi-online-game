@@ -21,6 +21,8 @@ var game: GameDefinition
 var host_id: String
 ## One entry per seat: {id, name, avatar, chips, ready}. Empty when free.
 var seats: Array[Dictionary] = []
+## Set by the host: why no deal can start for lack of chips, or empty.
+var chip_problem := ""
 
 var _removed_ids: Dictionary[String, bool] = {}
 
@@ -126,6 +128,23 @@ func seat_of(id: String) -> int:
 	return -1
 
 
+## The team of a seat, or the seat itself in a game without teams.
+func side_of(seat: int) -> int:
+	return seat % game.team_count if game.team_count > 0 else seat
+
+
+## The chips on the table once every free seat has a player. Bots do not bet, and
+## without a real player on both sides nobody does.
+func expected_pot() -> int:
+	var sides := {}
+	var betting := 0
+	for seat in seats.size():
+		if not seats[seat].get("bot", false):
+			sides[side_of(seat)] = true
+			betting += 1
+	return config.bet * betting if sides.size() >= 2 else 0
+
+
 func player_count() -> int:
 	return seats.filter(func(seat: Dictionary) -> bool: return not seat.is_empty()).size()
 
@@ -143,7 +162,8 @@ func status_text() -> String:
 
 ## Everything other players may know. Contains no password.
 func to_dict() -> Dictionary:
-	return {"config": config.to_dict(), "host_id": host_id, "seats": seats.duplicate(true)}
+	return {"config": config.to_dict(), "host_id": host_id, "seats": seats.duplicate(true),
+			"chip_problem": chip_problem}
 
 
 ## Rebuilds a lobby sent by a host. Returns null when anything in it is wrong.
@@ -156,6 +176,7 @@ static func from_dict(data: Dictionary) -> Lobby:
 		return null
 	lobby.game = Games.find(lobby.config.game_id)
 	lobby.host_id = data["host_id"]
+	lobby.chip_problem = str(data.get("chip_problem", ""))
 	if data["seats"].size() != lobby.config.seat_count:
 		return null
 	for seat: Variant in data["seats"]:

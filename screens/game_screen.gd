@@ -3,6 +3,10 @@ extends AppScreen
 ## are the same for all of them: the pot, leaving, and the result of a deal.
 
 var _table: GameTable
+## True once this screen has shown a running deal: only then is its end new.
+var _saw_deal := false
+## Runs between the end of a deal and its result.
+var _ending: Tween
 
 
 func _ready() -> void:
@@ -64,7 +68,9 @@ func handle_back() -> bool:
 ## they are.
 func _place() -> void:
 	_table.safe = Rect2(global_position, size)
-	%PotPile.position = _table.pot_position() - Vector2(%PotPile.size.x / 2.0, 0)
+	var pot_scale := _table.pot_scale()
+	%PotPile.scale = Vector2(pot_scale, pot_scale)
+	%PotPile.position = _table.pot_position() - Vector2(%PotPile.size.x * pot_scale / 2.0, 0)
 	%MenuButton.position = Vector2(global_position.x - 28.0, 32)
 
 
@@ -105,6 +111,7 @@ func _refresh() -> void:
 	if Table.game_view.get("countdown_msec", 0) > 0:
 		%Countdown.run(Table.game_view["countdown_msec"], Table.game_view.get("waiting", false))
 	%AwayNotice.visible = Table.game_view["idle"]
+	%PotPile.visible = Table.game_view["chips"]["pot"] > 0
 	%Pot.text = ChipFormat.amount(Table.game_view["chips"]["pot"])
 	_refresh_result()
 
@@ -115,7 +122,20 @@ func _refresh_result() -> void:
 		return
 	var was_shown: bool = %Result.visible
 	if view["result"].is_empty():
+		if _ending != null:
+			_ending.kill()
+		_saw_deal = true
 		%Result.hide()
+		return
+	if _saw_deal:
+		_saw_deal = false
+		if DealResult.delay > 0.0:
+			_table.celebrate(view)
+			_ending = create_tween()
+			_ending.tween_interval(DealResult.delay)
+			_ending.tween_callback(_refresh_result)
+			return
+	elif _ending != null and _ending.is_running() and _ending.get_total_elapsed_time() < DealResult.delay:
 		return
 	var text := _table.describe_result(view)
 	var chips: Dictionary = view["chips"]
@@ -128,9 +148,9 @@ func _refresh_result() -> void:
 		Sfx.play(&"win" if text.get("outcome", 0) > 0 else &"lose")
 	%Result.show_refill(Chips.wallet.can_refill())
 	if Table.is_host():
-		%Result.show_host_controls(Table.lobby.config.allowed_bets(), Table.lobby.config.bet, Table.deal_problem())
+		%Result.show_host_controls(Table.lobby.config.allowed_bets(), Table.lobby.config.bet, Table.lobby.chip_problem)
 	else:
-		%Result.show_waiting()
+		%Result.show_waiting(Table.lobby.chip_problem)
 
 
 func _on_game_ended() -> void:

@@ -19,6 +19,7 @@ var _views: Dictionary[String, Dictionary] = {}
 func _ready() -> void:
 	# The checks play at once; the countdown has its own.
 	HostSession.countdown_msec = 0
+	DealResult.delay = 0.0
 	_clean()
 	Player.load_from(PROFILE)
 	Player.set_display_name("Asha")
@@ -42,6 +43,7 @@ func _ready() -> void:
 			_test_away_bets()
 			_test_mindi_results()
 			await _test_hosting()
+			_test_no_bets_with_bots()
 			await _test_shortage()
 			await _test_end_after_player_left()
 			await _test_joined_player()
@@ -94,12 +96,20 @@ func _reset_wallet(chips: int = 10_000) -> void:
 func _test_deal_bets() -> void:
 	var b := DealBets.new()
 	b.open("m/1", 100, 3, [true, true, false, true])
-	_check(b.stakes == [300, 300, 0, 300] and b.pot() == 400, "three bets are held, the pot shows one each")
+	_check(b.stakes == [300, 300, 0, 300] and b.pot() == 300, "three bets are held, the pot shows one each and none for a bot")
 	_check(b.view_for(0)["payout"] == -1, "nothing is paid while the deal runs")
 	b.settle([2, -2, 2, -2])
-	_check(b.payouts == [500, 100, 0, 100], "a Kot moves two bets; a bot's seat gets no chips")
+	_check(b.payouts == [700, 100, 0, 100], "with a bot as partner the winner gets what both losers paid")
 	b.settle([-2, 2, -2, 2])
-	_check(b.payouts == [500, 100, 0, 100], "a deal settles only once")
+	_check(b.payouts == [700, 100, 0, 100], "a deal settles only once")
+	for betting: Array in [[true, true, true, false], [true, true, false, true], [true, true, false, false], [true, true, true, true]]:
+		for bets: int in [1, -1, 2, -3]:
+			var seats: Array[bool] = []
+			seats.assign(betting)
+			var d := _settled([bets, -bets, bets, -bets], [false, false, false, false], seats)
+			_check(d.payouts.reduce(func(a: int, c: int) -> int: return a + c) == d.stakes.reduce(func(a: int, c: int) -> int: return a + c),
+					"no chips appear or vanish with bots: %s, %d" % [betting, bets])
+	_check(_settled([1, -1, 1, -1], [false, false, false, false], [true, true, true, false]).payouts == [350, 200, 350, 0], "two winners share the one loser's bet")
 	b.open("m/2", 100, 3, [true, true, true, true])
 	b.settle([0, 0, 0, 0])
 	_check(b.payouts == [300, 300, 300, 300], "a draw returns everything")
@@ -139,7 +149,7 @@ func _test_away_bets() -> void:
 
 func _test_mindi_results() -> void:
 	var r := MindiRules.new()
-	for case: Array in [[1, 1, [-1, 1, -1, 1]], [0, 3, [3, -3, 3, -3]], [-1, 1, [0, 0, 0, 0]]]:
+	for case: Array in [[1, 1, [-1, 1, -1, 1]], [0, 3, [1, -1, 1, -1]], [-1, 1, [0, 0, 0, 0]]]:
 		r.result = {"winner": case[0], "multiplier": case[1]}
 		_check(r.chip_results() == case[2], "Mindi results for winner %d, x%d" % [case[0], case[1]])
 
@@ -184,31 +194,31 @@ func _test_hosting() -> void:
 	_check(Table.start_match().is_empty(), "the game starts when everyone can pay")
 	var session := Table._host_session
 	var bet_id := session.bets.bet_id
-	_check(Chips.wallet.balance == 9_700 and Chips.wallet.held.has(bet_id), "the host's chips are held too")
+	_check(Chips.wallet.balance == 9_900 and Chips.wallet.held.has(bet_id), "the host's chips are held too")
 	_check(await _until(func() -> bool: return _views.size() == 3), "everyone gets the deal")
-	_check(_views["a"]["chips"]["stake"] == 300 and _views["a"]["chips"]["pot"] == 400, "with their stake and the pot")
+	_check(_views["a"]["chips"]["stake"] == 100 and _views["a"]["chips"]["pot"] == 400, "with their stake and the pot")
 	Table.set_bet(200)
 	_check(Table.lobby.config.bet == 100, "the bet cannot change during a deal")
 	Table._host_session.handle_request("a", {"type": Protocol.CHIPS, "chips": 999_999})
-	_check(Table.lobby.seats[Table.lobby.seat_of("a")]["chips"] == 9_700, "nor can anyone's chips")
+	_check(Table.lobby.seats[Table.lobby.seat_of("a")]["chips"] == 9_900, "nor can anyone's chips")
 	_finish_deal(session, 0, 2)
-	_check(Chips.wallet.balance == 10_200 and Chips.wallet.held.is_empty(), "the winners are paid, doubled for a Kot")
+	_check(Chips.wallet.balance == 10_100 and Chips.wallet.held.is_empty(), "a Kot wins one bet, no more")
 	_check(await _until(func() -> bool: return _views["a"]["chips"]["payout"] >= 0), "everyone gets the settlement")
 	var total := 0
 	for seat in Table.lobby.seats:
 		total += seat["chips"]
 	_check(total == 40_000, "no chips appear or vanish")
 	session._send_game()
-	_check(Chips.wallet.balance == 10_200, "hearing the result twice pays once")
+	_check(Chips.wallet.balance == 10_100, "hearing the result twice pays once")
 
 	Table.set_bet(5_000)
 	_check(Table.lobby.config.bet == 100, "a bet above the limit is refused")
 	Table.set_bet(200)
 	Table.next_deal()
-	_check(session.bets.bet_id != bet_id and Chips.wallet.held_total() == 600, "the next deal uses the new bet")
+	_check(session.bets.bet_id != bet_id and Chips.wallet.held_total() == 200, "the next deal uses the new bet")
 	Table.end_match()
-	_check(Chips.wallet.balance == 10_200 and Chips.wallet.held.is_empty(), "ending a deal early returns the bets")
-	_check(Table.lobby.seats.all(func(s: Dictionary) -> bool: return s["chips"] in [10_200, 9_800]), "for every player")
+	_check(Chips.wallet.balance == 10_100 and Chips.wallet.held.is_empty(), "ending a deal early returns the bets")
+	_check(Table.lobby.seats.all(func(s: Dictionary) -> bool: return s["chips"] in [10_100, 9_900]), "for every player")
 
 	Table.start_match()
 	_clients[2].close()
@@ -222,13 +232,32 @@ func _test_hosting() -> void:
 	_close_table()
 
 
+## Bots only, or bots on one whole side: nothing is bet.
+func _test_no_bets_with_bots() -> void:
+	_reset_wallet()
+	Nav.go(&"join_table")
+	Table.host(TableConfig.create_default(Games.find(&"mindi"), "Asha"))
+	Nav.go(&"lobby")
+	for i in 3:
+		Table.add_test_player()
+	_check(not Nav.current_screen.get_node("%Pile").visible, "the lobby shows no chips when all others are bots")
+	Nav.current_screen.get_node("%Start").pressed.emit()
+	_check(Chips.wallet.balance == 10_000 and Chips.wallet.held.is_empty(), "nothing is held")
+	_check(not Nav.current_screen.get_node("%PotPile").visible, "and there is no pot")
+	_finish_deal(Table._host_session, 0, 3)
+	_check(Chips.wallet.balance == 10_000 and Nav.current_screen.get_node("%Result").get_node("%Chips").text == "No bet", "winning pays nothing")
+	Table.leave()
+	Nav.back_to(&"game_select")
+
+
 func _test_shortage() -> void:
 	_reset_wallet()
-	await _open_table(350)
+	await _open_table(150)
 	Table.start_match()
 	var session := Table._host_session
 	_finish_deal(session, 1 - Table.lobby.seat_of("a") % 2, 1)
-	_check("A needs 300" in Table.deal_problem(), "a player who ran short is named")
+	_check("A doesn't have enough chips" in Table.deal_problem(), "a player who ran short is named")
+	_check(await _until(func() -> bool: return _clients[0].lobby.chip_problem == Table.deal_problem()), "and everyone is told")
 	var before := session.bets.bet_id
 	Table.next_deal()
 	_check(session.bets.bet_id == before, "and the next deal waits")
@@ -312,25 +341,25 @@ func _test_joined_player() -> void:
 	_reset_wallet()
 	_open_remote()
 	await _join_remote()
-	_check(Chips.wallet.balance == 9_700, "a joined player's chips are held")
-	_check(Nav.current_screen.get_node("%Pot").text == "400", "the pot is shown")
+	_check(Chips.wallet.balance == 9_900, "a joined player's chips are held")
+	_check(Nav.current_screen.get_node("%Pot").text == "200", "the pot shows the bets of the two real players")
 	_finish_deal(_remote, _my_remote_team(), 3)
-	_check(await _until(func() -> bool: return Chips.wallet.balance == 10_300), "a Whitewash pays three bets")
+	_check(await _until(func() -> bool: return Chips.wallet.balance == 10_100), "a Whitewash wins one bet, no more")
 	var result := Nav.current_screen.get_node("%Result")
-	_check(result.visible and result.get_node("%Chips").text == "+300", "the result shows the chips won")
+	_check(result.visible and result.get_node("%Chips").text == "+100", "the result shows the chips won")
 	_check(not result.get_node("%Buttons").visible and result.get_node("%Waiting").visible, "only the host gets the choices")
 	_remote.next_deal()
 	await _until(func() -> bool: return Chips.wallet.balance == 10_000)
 	_remote.end_match()
-	_check(await _until(func() -> bool: return Chips.wallet.balance == 10_300 and Nav.current_route() == &"lobby"),
+	_check(await _until(func() -> bool: return Chips.wallet.balance == 10_100 and Nav.current_route() == &"lobby"),
 			"when the host ends the game the bet comes back")
 
 	# A host asking for more than the table's limits.
 	_remote.start_match()
 	await _until(func() -> bool: return Nav.current_route() == &"game")
 	Table.game_view = {}
-	_check(not Table._update_bet({"chips": {"bet_id": "x", "bet": 5_000, "stake": 15_000, "payout": -1}}), "a bet above the limits is refused by the player's phone")
-	_check(not Table._update_bet({"chips": {"bet_id": "x", "bet": 100, "stake": 900, "payout": -1}}), "and so is a wrong stake")
+	_check(not Table._update_bet({"chips": {"bet_id": "x", "bet": 5_000, "stake": 5_000, "payout": -1}}), "a bet above the limits is refused by the player's phone")
+	_check(not Table._update_bet({"chips": {"bet_id": "x", "bet": 100, "stake": 300, "payout": -1}}), "and so is a wrong stake")
 	Table.leave()
 	_close_remote()
 	Nav.back_to(&"game_select")
@@ -345,12 +374,12 @@ func _test_leaving() -> void:
 	Nav.back()
 	_check("stays in" in Nav.current_screen.get_node("%Confirm").get_node("%Message").text, "leaving warns that the bet stays in")
 	Nav.current_screen.get_node("%Confirm").get_node("%Confirm").pressed.emit()
-	_check(Nav.current_route() == &"join_table" and Chips.wallet.held_total() == 300, "the bet stays held after leaving")
+	_check(Nav.current_route() == &"join_table" and Chips.wallet.held_total() == 100, "the bet stays held after leaving")
 	var s := Nav.current_screen
 	_check(await _until(func() -> bool: return s.get_node("%Return").visible, 8.0), "the player is offered to return")
 	s.get_node("%Return").pressed.emit()
 	await _until(func() -> bool: return not Table.game_view.is_empty())
-	_check(Table.lobby != null and Chips.wallet.held_total() == 300, "returning continues with the same bet")
+	_check(Table.lobby != null and Chips.wallet.held_total() == 100, "returning continues with the same bet")
 	Table.leave()
 	Nav.back_to(&"join_table")
 	_finish_deal(_remote, 1 - _my_remote_team(), 1)
@@ -369,7 +398,7 @@ func _test_lost_host() -> void:
 	Table._client_session.reconnect_within_msec = 1_000
 	_remote = null
 	_check(await _until(func() -> bool: return Nav.current_route() == &"join_table", 12.0), "when the host disappears, players leave the table")
-	_check(Chips.wallet.held_total() == 300, "the bet is held while the table is checked")
+	_check(Chips.wallet.held_total() == 100, "the bet is held while the table is checked")
 	_check(await _until(func() -> bool: return Chips.wallet.balance == 10_000, 20.0), "and returned when the table is gone")
 	_check("returned" in Nav.current_screen.get_node("%Message").text, "with a message")
 

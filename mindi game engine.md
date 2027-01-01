@@ -84,9 +84,9 @@ Let `t = [tens team0, tens team1]` and `k = [tricks team0, tricks team1]`.
 3. **Whitewash:** winner took **all** the tricks (`k[w] == total tricks`). Multiplier **×3**. This takes priority over Kot.
 4. Otherwise multiplier **×1**.
 5. Team score: `sc[w] += mult`. A draw scores nothing.
-6. Coins per seat: `(seat on winning team ? +1 : -1) * mult * boot`. A draw gives 0.
+6. Coins per seat: `(seat on winning team ? +1 : -1) * boot`. A draw gives 0.
 
-The multiplier applies to chips as well as score, so each player must hold **3 x the bet** to be dealt in.
+The multiplier applies to the score only. Each player must hold **the bet** to be dealt in, and never loses more than that.
 
 Result object `res = { w, kot, white, k, mult, coin[] }`.
 

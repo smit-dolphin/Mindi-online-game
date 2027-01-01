@@ -22,6 +22,7 @@ var _clients: Array[ClientSession] = []
 func _ready() -> void:
 	# The checks play at once; the countdown has its own.
 	HostSession.countdown_msec = 0
+	DealResult.delay = 0.0
 	_clean()
 	Player.load_from(PROFILE)
 	Player.set_display_name("Asha")
@@ -240,7 +241,7 @@ func _test_idle_player() -> void:
 	await _until(func() -> bool: return not _remote._is_away(seat))
 	_finish_remote_deal(seat % 2)
 	_remote.next_deal()
-	_check(await _until(func() -> bool: return Chips.wallet.held_total() == 300), "after coming back they bet again")
+	_check(await _until(func() -> bool: return Chips.wallet.held_total() == 100), "after coming back they bet again")
 	_run_out_of_time(_remote, seat)
 	_run_out_of_time(_remote, seat)
 	_finish_remote_deal(1 - seat % 2)
@@ -261,12 +262,12 @@ func _test_short_loss() -> void:
 	_check(await _until(func() -> bool: return _remote._is_bot_seat(seat), 16.0), "a bot sits in")
 	Table.act({"kind": "play", "card": 0})
 	await _wait(2.5)
-	_check(Chips.wallet.held_total() == 300, "the bet stays in")
+	_check(Chips.wallet.held_total() == 100, "the bet stays in")
 	Table._client_session.reopen = wifi
 	_check(await _until(func() -> bool: return not _overlay(), 16.0), "contact comes back by itself")
 	await _until(func() -> bool: return Table._bet_id == bet)
 	_check(Nav.current_route() == &"game" and _my_seat() == seat and not _remote._is_bot_seat(seat), "in the same seat, without the bot")
-	_check(Table.game_view["hand"] == hand and Table._bet_id == bet and Chips.wallet.held_total() == 300, "with the same cards and bet")
+	_check(Table.game_view["hand"] == hand and Table._bet_id == bet and Chips.wallet.held_total() == 100, "with the same cards and bet")
 	_finish_remote_deal(seat % 2)
 	_check(await _until(func() -> bool: return Chips.wallet.balance == 10_100), "and the deal is paid once")
 	for i in 5:
@@ -348,7 +349,7 @@ func _test_host_wakes_up() -> void:
 	table._show_event({"kind": "open", "seat": 2, "suit": 0})
 	await get_tree().process_frame
 	var toast: Control = table.get_node("%ToastBox")
-	_check(not toast.get_global_rect().intersects(table.get_node("%Scores").get_global_rect()), "messages do not cover the scores")
+	_check(not toast.get_global_rect().intersects(table.get_node("%Hukum").get_global_rect()), "messages do not cover the hukum")
 	Table.leave()
 	Nav.back_to(&"game_select")
 
@@ -360,8 +361,10 @@ func _test_host_loses_wifi() -> void:
 	Table.host(TableConfig.create_default(Games.find(&"mindi"), "Asha"))
 	Nav.go(&"join_table")
 	Nav.go(&"lobby")
-	for i in 3:
+	await _add_player("opponent")
+	for i in 2:
 		Table.add_test_player()
+	await _until(Table.lobby.can_start)
 	Nav.current_screen.get_node("%Start").pressed.emit()
 	var balance := Chips.wallet.balance + Chips.wallet.held_total()
 
@@ -376,7 +379,7 @@ func _test_host_loses_wifi() -> void:
 	up[0] = true
 	Table._next_network_check = 0
 	await _wait(0.2)
-	_check(not _overlay() and Table._host_session.current_match == m and Chips.wallet.held_total() == 300, "back soon, the same deal goes on")
+	_check(not _overlay() and Table._host_session.current_match == m and Chips.wallet.held_total() == 100, "back soon, the same deal goes on")
 
 	up[0] = false
 	Table._next_network_check = 0
@@ -387,6 +390,7 @@ func _test_host_loses_wifi() -> void:
 	_check(Table._host_session.current_match == null and Nav.current_route() == &"lobby", "gone too long, the deal is cancelled")
 	_check(Chips.wallet.held.is_empty() and Chips.wallet.balance == balance, "and the host's bet is returned")
 	_check("cancelled" in Nav.current_screen.get_node("%Status").text, "and the host is told why")
+	_clients.clear()
 	Table.leave()
 	Table.has_network = real
 	Nav.back_to(&"game_select")
@@ -421,7 +425,7 @@ func _test_deal_ends_while_away() -> void:
 	await _until(func() -> bool: return not _remote._away.is_empty(), 16.0)
 	_finish_remote_deal(1 - _my_seat() % 2)
 	_remote.end_match()
-	_check(Chips.wallet.held_total() == 300, "a deal ends and the game is closed while a player is away")
+	_check(Chips.wallet.held_total() == 100, "a deal ends and the game is closed while a player is away")
 	Table._client_session.reopen = wifi
 	_check(await _until(func() -> bool: return Nav.current_route() == &"lobby", 16.0), "coming back leads to the lobby")
 	_check(await _until(func() -> bool: return Chips.wallet.held.is_empty(), 8.0) and Chips.wallet.balance == 9_900, "and the lost bet is paid, not refunded")
@@ -429,6 +433,15 @@ func _test_deal_ends_while_away() -> void:
 	await _wait(0.3)
 	_check("-100" in Nav.current_screen.get_node("%Status").text, "with a message that stays")
 	_close_remote()
+
+
+## A real player on "another phone" joins this app's table and is ready.
+func _add_player(id: String) -> void:
+	var info := {"id": id, "name": id, "avatar": 2, "chips": 10_000}
+	var client := ClientSession.new(LanNetwork.open_client("127.0.0.1", Table._port), info, "k", "")
+	_clients.append(client)
+	await _until(func() -> bool: return Table.lobby.seat_of(id) >= 0)
+	client.request({"type": Protocol.READY, "ready": true})
 
 
 ## The app hosts, so it sees what the partner of an away player gets.
@@ -446,8 +459,8 @@ func _test_partner_away() -> void:
 		ravi.request({"type": Protocol.MOVE, "seat": 2})
 	await _until(func() -> bool: return Table.lobby.seat_of("ravi") == 2)
 	ravi.request({"type": Protocol.READY, "ready": true})
-	for i in 2:
-		Table.add_test_player()
+	for id: String in ["o1", "o2"]:
+		await _add_player(id)
 	await _until(Table.lobby.can_start)
 	Nav.current_screen.get_node("%Start").pressed.emit()
 	var session := Table._host_session
@@ -459,10 +472,10 @@ func _test_partner_away() -> void:
 	rules.phase = MindiRules.Phase.DEAL_OVER
 	rules.result = {"winner": 0, "multiplier": 3, "kot": false, "whitewash": true, "tens": [4, 0], "tricks": [13, 0]}
 	session.current_match._continue()
-	_check(Chips.wallet.balance == 10_600, "the partner who stayed gets both winnings, even for a Whitewash")
+	_check(Chips.wallet.balance == 10_200, "the partner who stayed gets both winnings, even for a Whitewash")
 	_check(Table.lobby.seats[2]["chips"] == 10_000, "the player who left only gets the bet back")
 	var result := Nav.current_screen.get_node("%Result")
-	_check(result.get_node("%Chips").text == "+600" and "300 chips from your partner" in result.get_node("%Details").text, "and the result explains it")
+	_check(result.get_node("%Chips").text == "+200" and "100 chips from your partner" in result.get_node("%Details").text, "and the result explains it")
 	_clients.clear()
 	Table.leave()
 	Nav.back_to(&"game_select")
@@ -483,7 +496,7 @@ func _test_next_deal_while_away() -> void:
 	_check(Nav.current_route() == &"game", "and they play on")
 	_finish_remote_deal(0)
 	_remote.next_deal()
-	_check(await _until(func() -> bool: return Chips.wallet.held_total() == 300), "they bet again on the next deal")
+	_check(await _until(func() -> bool: return Chips.wallet.held_total() == 100), "they bet again on the next deal")
 	_close_remote()
 
 
@@ -495,13 +508,13 @@ func _test_sleeping_host() -> void:
 	_remote_sleeps = true
 	_check(await _until(_overlay, 12.0), "a sleeping host is noticed")
 	await _wait(6.0)
-	_check(Nav.current_route() == &"game" and Chips.wallet.held_total() == 300, "players wait at the table")
+	_check(Nav.current_route() == &"game" and Chips.wallet.held_total() == 100, "players wait at the table")
 	_remote_sleeps = false
 	_remote.after_pause()
 	_check(await _until(func() -> bool: return not _overlay(), 16.0), "when the host is back, so is the game")
 	await _until(func() -> bool: return not _remote._is_bot_seat(seat))
 	_check(_my_seat() == seat and not _remote._is_bot_seat(seat) and _remote.current_match.rules.turn_seat() == turn, "in the same seat, and nobody lost their turn")
-	_check(Chips.wallet.held_total() == 300, "with the same bet")
+	_check(Chips.wallet.held_total() == 100, "with the same bet")
 	_close_remote()
 
 

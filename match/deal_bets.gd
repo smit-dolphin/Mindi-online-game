@@ -39,6 +39,8 @@ func is_open() -> bool:
 
 ## results: bets won (+) or lost (-) per seat. Everyone is refunded if the
 ## numbers do not add up, so a rules mistake can never create chips.
+## Only seats with a stake take part: the winners share what the losers pay, so
+## bots neither bring chips into the game nor take any out.
 ## A player who is away loses as usual but wins nothing: the winnings go to the
 ## partners who stayed, so leaving a game never pays. With team_count 0, or when
 ## no partner with a bet stayed, nobody gets them.
@@ -52,9 +54,22 @@ func settle(results: Array[int], is_away: Array[bool] = [], team_count: int = 0)
 		is_valid = is_valid and absi(result) <= max_multiplier
 	if not is_valid or total != 0:
 		push_error("Invalid deal results, bets are refunded: %s" % [results])
+	var counts := is_valid and total == 0
+	var paid := 0
+	var winning_bets := 0
+	if counts:
+		for seat in stakes.size():
+			if stakes[seat] > 0:
+				paid += maxi(0, -results[seat]) * bet
+				winning_bets += maxi(0, results[seat])
 	for seat in stakes.size():
-		var won := results[seat] * bet if is_valid and total == 0 else 0
-		payouts.append(stakes[seat] + won if stakes[seat] > 0 else 0)
+		var won := 0
+		if counts and stakes[seat] > 0:
+			won = results[seat] * bet if results[seat] <= 0 else paid * results[seat] / winning_bets
+			if winning_bets == 0:
+				# Nobody with a bet won, so nobody is there to be paid.
+				won = 0
+		payouts.append(stakes[seat] + won)
 		missed.append(0)
 		partner_shares.append(0)
 	for seat in is_away.size():
@@ -76,7 +91,7 @@ func _pass_on_winnings(seat: int, is_away: Array[bool], team_count: int) -> void
 
 
 func pot() -> int:
-	return bet * stakes.size()
+	return bet * stakes.filter(func(stake: int) -> bool: return stake > 0).size()
 
 
 func view_for(seat: int) -> Dictionary:

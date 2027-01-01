@@ -20,6 +20,16 @@ func pot_position() -> Vector2:
 	return Vector2(size.x * 0.292, 300)
 
 
+## Smaller where the table has little room.
+func pot_scale() -> float:
+	return 1.0
+
+
+## The deal is over and the result follows in a moment.
+func celebrate(_view: Dictionary) -> void:
+	pass
+
+
 ## Short outcome of a finished deal for this player: title, details, outcome
 ## (1 won, 0 draw, -1 lost), and optionally cards, score and tricks.
 func describe_result(_view: Dictionary) -> Dictionary:

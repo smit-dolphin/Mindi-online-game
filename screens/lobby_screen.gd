@@ -181,9 +181,9 @@ func _refresh() -> void:
 			color = TEAM_COLORS[0 if i % teams == maxi(my_seat, 0) % teams else 1]
 		_spots[i].show_seat(lobby.seats[i], id == Player.id, is_table_host, Table.is_host() and not is_table_host, Table.is_host(), color)
 		_spots[i].picked = not id.is_empty() and id == _picked_id
-	%Pot.text = ChipFormat.amount(lobby.config.bet * lobby.seats.size())
+	%Pot.text = ChipFormat.amount(lobby.expected_pot())
 	# News needs the room in the middle.
-	%Pile.visible = _news.is_empty()
+	%Pile.visible = _news.is_empty() and lobby.expected_pot() > 0
 	# There is room for one line only. A full table is the one that needs to
 	# hear about swapping, and its ticks already show who is ready.
 	var line := lobby.status_text()
@@ -191,9 +191,11 @@ func _refresh() -> void:
 		line = "Now tap the player to swap with."
 	elif Table.is_host() and lobby.player_count() == lobby.seats.size():
 		line = "Tap two players to swap them."
+	if not lobby.chip_problem.is_empty():
+		line = lobby.chip_problem
 	%Status.text = (_news + "\n" + line).strip_edges()
 	%Refill.visible = Chips.wallet.can_refill()
-	%Start.disabled = not lobby.can_start()
+	%Start.disabled = not lobby.can_start() or not lobby.chip_problem.is_empty()
 	%AddTest.disabled = lobby.player_count() == lobby.seats.size()
 	if my_seat >= 0:
 		var ready: bool = lobby.seats[my_seat]["ready"]

@@ -40,7 +40,8 @@ func _notification(what: int) -> void:
 
 
 ## When it is not the player's turn, no card is dimmed but none can be tapped.
-func show_cards(cards: Array, legal: Array, is_my_turn: bool) -> void:
+## Cards of the hukum suit stand out, once it is known.
+func show_cards(cards: Array, legal: Array, is_my_turn: bool, hukum: int = -1) -> void:
 	_rows = _split(cards)
 	_legal = legal if is_my_turn else []
 	for id: int in _faces.keys():
@@ -54,6 +55,7 @@ func show_cards(cards: Array, legal: Array, is_my_turn: bool) -> void:
 			face.position = Vector2(size.x / 2.0, size.y)
 			_faces[id] = face
 			add_child(face)
+		_faces[id].is_hukum = Card.suit(id) == hukum
 		_faces[id].modulate = DIMMED if is_my_turn and not id in legal else Color.WHITE
 	var order := 0
 	for row in _rows:

@@ -16,6 +16,7 @@ var _client_view := {}
 func _ready() -> void:
 	# The checks play at once; the countdown has its own.
 	HostSession.countdown_msec = 0
+	DealResult.delay = 0.0
 	_clean()
 	Player.load_from(PROFILE)
 	Player.set_display_name("Asha")
@@ -291,7 +292,7 @@ func _test_whole_game() -> void:
 	var result: Dictionary = Table.game_view["result"]
 	_check(result["tens"][0] + result["tens"][1] == 8 and result["tricks"][0] + result["tricks"][1] == 26, "all tens and tricks are counted")
 	_check(await _until(func() -> bool: return _client_view["result"] == result), "both phones agree on the result")
-	var won: int = result["multiplier"] * 100 * (0 if result["winner"] < 0 else (1 if result["winner"] == 0 else -1))
+	var won: int = 100 * (0 if result["winner"] < 0 else (1 if result["winner"] == 0 else -1))
 	_check(Chips.wallet.balance == 10_000 + won, "the chips are paid once (%+d)" % won)
 	Table.leave()
 	_client.close()
@@ -333,6 +334,7 @@ func _save_shots(dir: String, width: int) -> void:
 	await _shot("%s/p7_%d_play.png" % [dir, width])
 	_advance(m, 13)
 	rules.tens = [[_c("10S"), _c("10H"), _c("10C"), _c("10D"), _c("10S'"), _c("10H'")], [_c("10C'"), _c("10D'")]]
+	rules.seat_tens = [rules.tens[0].slice(0, 5), rules.tens[1], rules.tens[0].slice(5), []]
 	m._continue()
 	await _shot("%s/p7_%d_late.png" % [dir, width])
 	Table.leave()

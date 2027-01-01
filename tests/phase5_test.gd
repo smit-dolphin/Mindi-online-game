@@ -15,6 +15,7 @@ var _views: Dictionary[String, Dictionary] = {}
 func _ready() -> void:
 	# The checks play at once; the countdown has its own.
 	HostSession.countdown_msec = 0
+	DealResult.delay = 0.0
 	_clean()
 	Player.load_from(PROFILE)
 	Player.set_display_name("Asha")
@@ -200,6 +201,9 @@ func _test_many_deals() -> void:
 				break
 			if r.tens[0].size() + r.tens[1].size() != 4 or r.tricks_won.reduce(func(a: int, b: int) -> int: return a + b) != 13:
 				problems["cards or tricks were lost"] = true
+			for team in 2:
+				if r.seat_tens[team].size() + r.seat_tens[team + 2].size() != r.tens[team].size():
+					problems["a ten lies with the wrong player"] = true
 			r.start_deal()
 	_check(problems.is_empty(), "%d full deals per mode are played correctly %s" % [DEALS, problems.keys()])
 
@@ -379,7 +383,10 @@ func _test_screen() -> void:
 	_speed_up()
 	var table: Control = Nav.current_screen._table
 	var partner: Control = table._badges[2]
-	_check(not partner.get_global_rect().intersects(table.get_node("%Scores").get_global_rect()), "the partner is not covered by the scores")
+	_check(not partner.get_global_rect().intersects(table.get_node("%Hukum").get_global_rect()), "the partner is not covered by the hukum")
+	for i in 4:
+		for j in i:
+			_check(not table._piles[i].get_global_rect().intersects(table._piles[j].get_global_rect()), "won tricks of seats %d and %d stay apart" % [j, i])
 	var hand: HandView = table.get_node("%Hand")
 	var play_mine := func() -> bool:
 		var view := Table.game_view
@@ -401,6 +408,14 @@ func _test_screen() -> void:
 	_check(await _until(play_mine, 20.0), "a whole deal can be played by tapping cards")
 	var result := Nav.current_screen.get_node("%Result")
 	_check(result.visible and result.get_node("%Buttons").visible, "the result is shown, with the host's choices")
+	# Without the shortcut of the tests, the table stays in view first.
+	DealResult.delay = 0.3
+	result.hide()
+	Nav.current_screen._saw_deal = true
+	Nav.current_screen._refresh()
+	_check(not result.visible, "the end of a deal is seen before its result")
+	_check(await _until(func() -> bool: return result.visible, 2.0), "which follows by itself")
+	DealResult.delay = 0.0
 	result.get_node("%Next").pressed.emit()
 	_check(not result.visible and Table.game_view["deal"] == 2, "Next deal starts another")
 	var menu := Nav.current_screen.get_node("%Menu")
